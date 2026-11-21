@@ -66,7 +66,7 @@ Connect the remote and push to `main`:
 3. In the left sidebar, click **Pages** (under *Code and automation*).
 4. Under **Build and deployment -> Source**, select **GitHub Actions** (do **not** select *Deploy from a branch*).
 
-> **Why GitHub Actions?** Your repository already includes `.github/workflows/deploy.yml`, which automatically installs dependencies, runs `astro build` on Node 20, and deploys the static `dist/` output to GitHub Pages on every push to `main`.
+> **Why GitHub Actions?** Your repository already includes `.github/workflows/deploy.yml`, which automatically installs dependencies, runs `astro build` on Node 24, and deploys the static `dist/` output to GitHub Pages on every push to `main`.
 
 ---
 
