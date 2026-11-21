@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import LatentHeroCanvas from '../components/LatentHeroCanvas.astro';
+import { SITE } from '../data/site';
+import { withBase } from '../utils/url';
+import { getReadingTime } from '../utils/readingTime';
+
+const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const latestPosts = allPosts.slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="grid grid-cols-1 items-center gap-10 pt-2 pb-16 md:grid-cols-[1.12fr_0.88fr] md:gap-12 sm:pt-4 sm:pb-20">
+    <div>
+      <h1 class="text-[2.7rem] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[3.2rem]">
+        Hello<span class="text-[var(--accent)]">.</span>
+      </h1>
+
+      <p class="mt-5 text-[1.16rem] leading-[1.72] text-[var(--text-primary)]">
+        I'm <strong class="font-semibold"><span class="name-highlight">{SITE.name}</span></strong>,
+        an AI Engineer turning applied research into dependable software across{' '}
+        <button type="button" data-hero-domain="search" data-active="true" class="hero-domain-trigger">
+          Search
+        </button>,{' '}
+        <button type="button" data-hero-domain="recsys" data-active="false" class="hero-domain-trigger">
+          Recommendation Systems
+        </button>, and{' '}
+        <button type="button" data-hero-domain="genai" data-active="false" class="hero-domain-trigger">
+          Generative AI
+        </button>.
+      </p>
+
+      <p class="mt-3.5 text-[1.04rem] italic leading-[1.72] text-[var(--text-secondary)]">
+        This notebook gathers technical deep-dives, open-source systems, and personal notes on
+        making AI reliable, interpretable, and genuinely useful.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-5 border-t border-[var(--border)] pt-6">
+        <a
+          href={withBase('/about')}
+          class="inline-flex items-center gap-2 rounded-md border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 py-2 text-[0.94rem] font-medium text-[var(--bg)] transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent)]"
+        >
+          <span>About me</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+
+        <a
+          href={withBase('/projects')}
+          class="text-[0.96rem] font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] decoration-[1.5px] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+        >
+          Projects &rarr;
+        </a>
+
+        <a
+          href={withBase('/thoughts')}
+          class="text-[0.96rem] font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] decoration-[1.5px] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+        >
+          Thoughts &rarr;
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <LatentHeroCanvas />
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--border)] pt-12 sm:pt-14">
+    <div class="mb-6 flex items-baseline justify-between gap-4">
+      <h2 class="text-[1.3rem] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+        Latest posts
+      </h2>
+      <a
+        href={withBase('/posts')}
+        class="text-[0.95rem] text-[var(--accent)] transition-colors duration-150 hover:text-[var(--accent-hover)] hover:underline underline-offset-4"
+      >
+        All {allPosts.length} posts &rarr;
+      </a>
+    </div>
+
+    <div class="space-y-4">
+      {
+        latestPosts.map((post) => (
+          <PostCard
+            id={post.id}
+            title={post.data.title}
+            description={post.data.description}
+            date={post.data.date}
+            readingTime={getReadingTime(post.body)}
+            tags={post.data.tags}
+            headingLevel="h3"
+          />
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

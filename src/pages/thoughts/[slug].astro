@@ -1,0 +1,90 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const thoughts = (await getCollection('thoughts', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+
+  return thoughts.map((thought, index) => ({
+    params: { slug: thought.id },
+    props: {
+      thought,
+      nextThought:
+        index > 0
+          ? { id: thoughts[index - 1].id, title: thoughts[index - 1].data.title }
+          : null,
+      prevThought:
+        index < thoughts.length - 1
+          ? { id: thoughts[index + 1].id, title: thoughts[index + 1].data.title }
+          : null,
+    },
+  }));
+}
+
+const { thought, prevThought, nextThought } = Astro.props;
+const { Content } = await render(thought);
+---
+
+<BaseLayout title={thought.data.title} description={thought.data.title}>
+  <article>
+    <div class="mb-8">
+      <a
+        href={withBase('/thoughts')}
+        class="inline-flex items-center gap-1.5 text-[15px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>All thoughts</span>
+      </a>
+    </div>
+
+    <header class="mb-8 border-b border-[var(--border)] pb-6">
+      <time
+        datetime={thought.data.date.toISOString()}
+        class="tabular-date font-mono text-xs text-[var(--accent)]"
+      >
+        {formatDate(thought.data.date, 'long')}
+      </time>
+
+      <h1 class="mt-2 text-[2rem] font-bold leading-[1.18] tracking-[-0.025em] text-[var(--text-primary)] sm:text-[2.4rem]">
+        {thought.data.title}
+      </h1>
+    </header>
+
+    <div class="prose article-prose">
+      <Content />
+    </div>
+
+    {
+      (prevThought || nextThought) && (
+        <nav
+          aria-label="Thought navigation"
+          class="mt-14 grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+        >
+          <div>
+            {prevThought && (
+              <a href={withBase(`/thoughts/${prevThought.id}`)} class="group block">
+                <span class="font-mono text-xs text-[var(--text-muted)]">&larr; Previous</span>
+                <p class="mt-1 text-[15px] font-semibold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
+                  {prevThought.title}
+                </p>
+              </a>
+            )}
+          </div>
+          <div class="sm:text-right">
+            {nextThought && (
+              <a href={withBase(`/thoughts/${nextThought.id}`)} class="group block">
+                <span class="font-mono text-xs text-[var(--text-muted)]">Next &rarr;</span>
+                <p class="mt-1 text-[15px] font-semibold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
+                  {nextThought.title}
+                </p>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  OPEN_SOURCE_PROJECTS,
+  INDUSTRY_PROJECTS,
+  PUBLICATION_MOCKS,
+} from '../data/projects';
+import { withBase } from '../utils/url';
+
+const coverThemes = {
+  slate: {
+    bg: 'bg-[#172130]',
+    rule: 'border-white/15',
+    badge: 'text-[#E3A97A]',
+    kicker: 'text-[#A8B9CE]',
+    title: 'text-[#F8FAFC]',
+    meta: 'text-[#B8C7D9]',
+    pattern: 'rgba(255, 255, 255, 0.09)',
+  },
+  terracotta: {
+    bg: 'bg-[#6E3B1D]',
+    rule: 'border-white/18',
+    badge: 'text-[#F6D5B8]',
+    kicker: 'text-[#E7C6AE]',
+    title: 'text-[#FFFBF7]',
+    meta: 'text-[#EDD1BC]',
+    pattern: 'rgba(255, 255, 255, 0.1)',
+  },
+  sage: {
+    bg: 'bg-[#19352F]',
+    rule: 'border-white/15',
+    badge: 'text-[#E3B287]',
+    kicker: 'text-[#A7C4BC]',
+    title: 'text-[#F6FBF9]',
+    meta: 'text-[#BDD6CE]',
+    pattern: 'rgba(255, 255, 255, 0.09)',
+  },
+  sand: {
+    bg: 'bg-[#282420]',
+    rule: 'border-white/15',
+    badge: 'text-[#E3A97A]',
+    kicker: 'text-[#C2B9AD]',
+    title: 'text-[#FAF8F5]',
+    meta: 'text-[#D3CBC0]',
+    pattern: 'rgba(255, 255, 255, 0.08)',
+  },
+} as const;
+---
+
+<BaseLayout
+  title="Projects"
+  description="Open-source projects, industry AI systems, and upcoming publications by Georges Houmbadji."
+>
+  <header class="mb-10 pb-6 border-b border-[var(--border)]">
+    <h1 class="text-[32px] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--text-primary)]">
+      Projects
+    </h1>
+    <p class="mt-2.5 text-[1rem] leading-relaxed text-[var(--text-secondary)]">
+      Open-source projects with public repositories, followed by{' '}
+      <a href="#industry-work" class="editorial-link">industry systems</a> (proprietary code) and{' '}
+      <a href="#publications" class="editorial-link">selected publications</a> at the bottom of this
+      page.
+    </p>
+  </header>
+
+  <section aria-label="Open-source projects" class="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2">
+    {
+      OPEN_SOURCE_PROJECTS.map((project) => {
+        const theme = coverThemes[project.tone];
+        return (
+          <article class="group flex flex-col">
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`View ${project.title} on GitHub`}
+              class="block overflow-hidden rounded-[10px] border border-[var(--border)] transition-colors duration-150 group-hover:border-[var(--accent)]"
+            >
+              {project.image ? (
+                <img
+                  src={withBase(project.image)}
+                  alt={`Preview of ${project.title}`}
+                  loading="lazy"
+                  class="aspect-[16/10] w-full object-cover"
+                />
+              ) : (
+                <div
+                  class:list={[
+                    'relative flex aspect-[16/10] w-full flex-col justify-between p-6',
+                    theme.bg,
+                  ]}
+                  style={`background-image: radial-gradient(${theme.pattern} 1px, transparent 1px); background-size: 20px 20px;`}
+                >
+                  <div class:list={['flex items-center justify-between border-b pb-3 font-mono text-[11px] uppercase tracking-[0.09em]', theme.rule]}>
+                    <span class:list={['font-semibold', theme.badge]}>{project.index}</span>
+                    <span class={theme.kicker}>{project.category}</span>
+                  </div>
+
+                  <div class="my-auto py-3">
+                    <p class:list={['text-[1.5rem] font-bold leading-[1.16] tracking-[-0.025em] sm:text-[1.65rem]', theme.title]}>
+                      {project.title}
+                    </p>
+                  </div>
+
+                  <div class:list={['flex items-center justify-between gap-2 border-t pt-3 font-mono text-[11px]', theme.rule, theme.meta]}>
+                    <span class="truncate">{project.stack.join(' · ')}</span>
+                    <span class="shrink-0 font-semibold text-white opacity-85 transition-opacity duration-150 group-hover:opacity-100">
+                      GitHub &#8599;
+                    </span>
+                  </div>
+                </div>
+              )}
+            </a>
+
+            <div class="mt-4">
+              <div class="flex items-baseline justify-between gap-3">
+                <h2 class="text-[1.2rem] font-bold leading-snug tracking-[-0.015em] text-[var(--text-primary)]">
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 transition-colors duration-150 group-hover:text-[var(--accent)]"
+                  >
+                    <span>{project.title}</span>
+                    <span aria-hidden="true" class="text-sm text-[var(--text-muted)] group-hover:text-[var(--accent)]">
+                      &#8599;
+                    </span>
+                  </a>
+                </h2>
+                <span class="shrink-0 rounded bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
+                  GitHub
+                </span>
+              </div>
+
+              <p class="mt-1.5 text-[0.95rem] leading-[1.66] text-[var(--text-secondary)]">
+                {project.subtitle}
+              </p>
+            </div>
+          </article>
+        );
+      })
+    }
+  </section>
+
+  <section id="industry-work" class="mt-18 scroll-mt-10 border-t border-[var(--border)] pt-12">
+    <div class="mb-6 flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+      <h2 class="font-mono text-[13.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+        Industry &amp; Applied Systems
+      </h2>
+      <span class="text-[13px] text-[var(--text-muted)]">
+        Proprietary or academic systems without public source code
+      </span>
+    </div>
+
+    <ul class="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+      {
+        INDUSTRY_PROJECTS.map((item) => (
+          <li class="grid grid-cols-1 gap-2 py-5 md:grid-cols-[185px_1fr] md:gap-8">
+            <div class="md:pt-0.5">
+              <p class="text-[0.96rem] font-semibold text-[var(--text-primary)]">
+                {item.organization}
+              </p>
+              <p class="tabular-date mt-0.5 font-mono text-[11.5px] text-[var(--accent)]">
+                {item.year} &middot; {item.scope}
+              </p>
+            </div>
+
+            <div>
+              <h3 class="text-[1.06rem] font-semibold leading-snug text-[var(--text-primary)]">
+                {item.title}
+              </h3>
+              <p class="mt-1.5 text-[0.95rem] leading-[1.68] text-[var(--text-secondary)]">
+                {item.summary}
+              </p>
+              <p class="mt-2 font-mono text-[11.5px] text-[var(--text-muted)]">
+                {item.stack.join(' · ')}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="publications" class="mt-16 scroll-mt-10 border-t border-[var(--border)] pt-12">
+    <div class="mb-4 flex items-baseline justify-between gap-4">
+      <h2 class="font-mono text-[13.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+        Selected Publications
+      </h2>
+      <span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+        Coming soon
+      </span>
+    </div>
+
+    <p class="mb-5 text-[0.95rem] leading-relaxed text-[var(--text-secondary)]">
+      No peer-reviewed publications yet. This section is a placeholder layout for future research
+      papers and preprints.
+    </p>
+
+    <ul class="divide-y divide-[var(--border)] rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/50 px-5">
+      {
+        PUBLICATION_MOCKS.map((pub) => (
+          <li class="flex flex-col justify-between gap-2 py-4 opacity-75 sm:flex-row sm:items-center">
+            <div class="min-w-0">
+              <p class="text-[0.97rem] font-medium text-[var(--text-secondary)]">{pub.title}</p>
+              <p class="mt-1 text-[0.84rem] text-[var(--text-muted)]">
+                <span>{pub.authors}</span>
+                <span class="mx-1.5" aria-hidden="true">&middot;</span>
+                <span>{pub.venue}</span>
+              </p>
+            </div>
+            <span class="shrink-0 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              {pub.status}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

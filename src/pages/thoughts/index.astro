@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, withBase } from '../../utils/url';
+
+const thoughts = (await getCollection('thoughts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const years = Array.from(new Set(thoughts.map((t) => t.data.date.getUTCFullYear()))).sort(
+  (a, b) => b - a
+);
+---
+
+<BaseLayout
+  title="Thoughts"
+  description="Short personal notes, reading reflections, and informal musings by Georges Houmbadji."
+>
+  <header class="mb-10 pb-6 border-b border-[var(--border)]">
+    <h1 class="text-[32px] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--text-primary)]">
+      Thoughts
+    </h1>
+    <p class="mt-2 text-[0.98rem] leading-relaxed text-[var(--text-secondary)]">
+      Shorter personal notes, reading takeaways, and reflections that do not require a full blog
+      post.
+    </p>
+  </header>
+
+  <div class="space-y-11">
+    {
+      years.map((year) => {
+        const items = thoughts.filter((t) => t.data.date.getUTCFullYear() === year);
+        return (
+          <section>
+            <h2 class="tabular-date mb-4 font-mono text-xs font-semibold tracking-wider text-[var(--accent)]">
+              {year}
+            </h2>
+            <ul class="space-y-3.5 border-t border-[var(--border)] pt-4">
+              {items.map((entry) => {
+                const isExternal = Boolean(entry.data.url);
+                const href = entry.data.url ?? withBase(`/thoughts/${entry.id}`);
+                return (
+                  <li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <a
+                      href={href}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      class="text-[1.03rem] font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] decoration-[1.5px] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+                    >
+                      {entry.data.title}
+                      {isExternal && <span class="ml-1 text-xs no-underline">&#8599;</span>}
+                    </a>
+                    <time
+                      datetime={entry.data.date.toISOString()}
+                      class="tabular-date shrink-0 font-mono text-xs text-[var(--text-muted)]"
+                    >
+                      {formatDate(entry.data.date, 'short')}
+                    </time>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })
+    }
+  </div>
+</BaseLayout>
