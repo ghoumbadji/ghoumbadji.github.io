@@ -7,6 +7,4 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
-.agent/
-design-system/
 planning.md
