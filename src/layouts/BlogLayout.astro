@@ -1,13 +1,11 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
+import EntryPager from '../components/EntryPager.astro';
 import { SITE } from '../data/site';
+import type { AdjacentEntry } from '../utils/content';
 import { formatDate, withBase } from '../utils/url';
-
-interface AdjacentPost {
-  id: string;
-  title: string;
-}
 
 interface TocChild {
   slug: string;
@@ -31,8 +29,8 @@ interface Props {
   tags: string[];
   readingTime: number;
   headings: MarkdownHeading[];
-  prevPost?: AdjacentPost | null;
-  nextPost?: AdjacentPost | null;
+  prevEntry?: AdjacentEntry | null;
+  nextEntry?: AdjacentEntry | null;
 }
 
 const {
@@ -43,8 +41,8 @@ const {
   tags,
   readingTime,
   headings,
-  prevPost,
-  nextPost,
+  prevEntry,
+  nextEntry,
 } = Astro.props;
 
 const tocGroups: TocGroup[] = [];
@@ -92,7 +90,7 @@ const hasToc = tocGroups.length > 0;
   <div
     class:list={[
       hasToc
-        ? 'lg:grid lg:grid-cols-[215px_minmax(0,1fr)] lg:items-start lg:gap-12'
+        ? 'lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-14'
         : 'w-full',
     ]}
   >
@@ -100,67 +98,111 @@ const hasToc = tocGroups.length > 0;
       hasToc && (
         <aside
           aria-label="Table of contents"
-          class="hidden lg:sticky lg:top-10 lg:block lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-2"
+          class="thin-scroll hidden lg:sticky lg:top-8 lg:block lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-2"
         >
-          <div class="mb-3 flex items-center justify-between pr-1">
-            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--text-primary)]">
-              Table of Contents
-            </p>
-            <span
-              id="toc-progress-pct"
-              class="tabular-date font-mono text-[11px] text-[var(--text-muted)]"
+          <div class="mb-4">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+                Table of Contents
+              </p>
+              <span
+                id="toc-progress-pct"
+                class="tabular-date text-[11px] text-[var(--text-muted)]"
+              >
+                0%
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              class="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-[var(--border)]"
             >
-              0%
-            </span>
+              <div
+                id="toc-progress-bar"
+                class="h-full w-0 bg-[var(--accent)] transition-[width] duration-75"
+              >
+              </div>
+            </div>
           </div>
 
           <nav>
             <ul class="space-y-1 border-l border-[var(--border)]">
-              {tocGroups.map((group, idx) => (
-                <li
-                  class:list={['toc-group', idx === 0 && 'is-open']}
-                  data-toc-group={group.slug}
-                >
-                  <a
-                    href={`#${group.slug}`}
-                    data-toc-link={group.slug}
-                    data-toc-level="1"
-                    class="article-toc-link article-toc-link--l1 -ml-[1px]"
+              {tocGroups.map((group, idx) => {
+                const hasChildren = group.children.length > 0;
+                return (
+                  <li
+                    class:list={['toc-group', idx === 0 && 'is-open']}
+                    data-toc-group={group.slug}
                   >
-                    {group.number && <span class="tabular-date mr-1">{group.number}</span>}
-                    <span>{group.text}</span>
-                  </a>
-
-                  {group.children.length > 0 && (
-                    <ul class="toc-children mt-0.5 space-y-0.5">
-                      {group.children.map((child) => (
-                        <li>
-                          <a
-                            href={`#${child.slug}`}
-                            data-toc-link={child.slug}
-                            data-toc-level="2"
-                            data-toc-parent={group.slug}
-                            class="article-toc-link article-toc-link--l2 -ml-[1px]"
+                    <a
+                      href={`#${group.slug}`}
+                      data-toc-link={group.slug}
+                      data-toc-level="1"
+                      class="article-toc-link article-toc-link--l1 -ml-[1px]"
+                    >
+                      <span class="flex items-start justify-between gap-2">
+                        <span class="grid grid-cols-[auto_1fr] gap-x-1.5">
+                          {group.number && (
+                            <span class="tabular-date text-[var(--text-muted)]">{group.number}</span>
+                          )}
+                          <span>{group.text}</span>
+                        </span>
+                        {hasChildren && (
+                          <svg
+                            aria-hidden="true"
+                            class="toc-chevron mt-[3px] h-3 w-3 shrink-0 text-[var(--text-muted)]"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
                           >
-                            <span class="tabular-date mr-1">{child.number}</span>
-                            <span>{child.text}</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
+                            <path d="M6 3.5L10.5 8L6 12.5" />
+                          </svg>
+                        )}
+                      </span>
+                    </a>
+
+                    {hasChildren && (
+                      <ul class="toc-children mt-0.5 mb-1.5 space-y-0.5">
+                        {group.children.map((child) => (
+                          <li>
+                            <a
+                              href={`#${child.slug}`}
+                              data-toc-link={child.slug}
+                              data-toc-level="2"
+                              data-toc-parent={group.slug}
+                              class="article-toc-link article-toc-link--l2 -ml-[1px]"
+                            >
+                              <span class="grid grid-cols-[auto_1fr] gap-x-1.5">
+                                <span class="tabular-date text-[var(--text-muted)]">
+                                  {child.number}
+                                </span>
+                                <span>{child.text}</span>
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
-          <button
-            id="back-to-top-btn"
-            type="button"
-            class="mt-6 hidden cursor-pointer font-mono text-[11.5px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+          <div
+            id="back-to-top-wrap"
+            class="mt-5 hidden border-t border-[var(--border)] pt-3.5"
           >
-            &uarr; Back to top
-          </button>
+            <button
+              id="back-to-top-btn"
+              type="button"
+              class="cursor-pointer text-[12px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+            >
+              &uarr; Back to top
+            </button>
+          </div>
         </aside>
       )
     }
@@ -168,11 +210,11 @@ const hasToc = tocGroups.length > 0;
     <article class="min-w-0">
       <div class="mb-8">
         <a
-          href={withBase('/posts')}
+          href={withBase('/blog')}
           class="inline-flex items-center gap-1.5 text-[15px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
         >
           <span aria-hidden="true">&larr;</span>
-          <span>All posts</span>
+          <span>All blog articles</span>
         </a>
       </div>
 
@@ -187,13 +229,13 @@ const hasToc = tocGroups.length > 0;
 
         <div class="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[var(--border)] py-4 text-[13.5px] sm:grid-cols-3">
           <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.07em] text-[var(--text-muted)]">
+            <p class="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
               Author
             </p>
             <p class="mt-1 font-medium text-[var(--text-primary)]">{SITE.name}</p>
           </div>
           <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.07em] text-[var(--text-muted)]">
+            <p class="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
               Published
             </p>
             <p class="tabular-date mt-1 font-medium text-[var(--text-primary)]">
@@ -201,7 +243,7 @@ const hasToc = tocGroups.length > 0;
             </p>
           </div>
           <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.07em] text-[var(--text-muted)]">
+            <p class="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
               Reading time
             </p>
             <p class="tabular-date mt-1 font-medium text-[var(--text-primary)]">
@@ -220,8 +262,8 @@ const hasToc = tocGroups.length > 0;
             <div class="mt-4 flex flex-wrap gap-3">
               {tags.map((tag) => (
                 <a
-                  href={withBase(`/posts?tag=${encodeURIComponent(tag)}`)}
-                  class="font-mono text-[13px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+                  href={withBase(`/blog?tag=${encodeURIComponent(tag)}`)}
+                  class="text-[13px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
                 >
                   #{tag}
                 </a>
@@ -234,7 +276,7 @@ const hasToc = tocGroups.length > 0;
       {
         hasToc && (
           <details class="mb-9 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-3.5 lg:hidden">
-            <summary class="cursor-pointer select-none font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+            <summary class="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
               Table of Contents
             </summary>
             <nav aria-label="Mobile table of contents" class="mt-3">
@@ -275,42 +317,16 @@ const hasToc = tocGroups.length > 0;
         <slot />
       </div>
 
-      {
-        (prevPost || nextPost) && (
-          <nav
-            aria-label="Post navigation"
-            class="mt-16 grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
-          >
-            <div>
-              {prevPost && (
-                <a href={withBase(`/posts/${prevPost.id}`)} class="group block">
-                  <span class="font-mono text-xs text-[var(--text-muted)]">&larr; Previous</span>
-                  <p class="mt-1 text-[15.5px] font-semibold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
-                    {prevPost.title}
-                  </p>
-                </a>
-              )}
-            </div>
-            <div class="sm:text-right">
-              {nextPost && (
-                <a href={withBase(`/posts/${nextPost.id}`)} class="group block">
-                  <span class="font-mono text-xs text-[var(--text-muted)]">Next &rarr;</span>
-                  <p class="mt-1 text-[15.5px] font-semibold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
-                    {nextPost.title}
-                  </p>
-                </a>
-              )}
-            </div>
-          </nav>
-        )
-      }
+      <EntryPager prev={prevEntry} next={nextEntry} basePath="/blog" ariaLabel="Blog navigation" />
     </article>
   </div>
 
   <script is:inline>
     (() => {
       const bar = document.getElementById('reading-progress');
+      const tocBar = document.getElementById('toc-progress-bar');
       const pctLabel = document.getElementById('toc-progress-pct');
+      const backToTopWrap = document.getElementById('back-to-top-wrap');
       const backToTop = document.getElementById('back-to-top-btn');
       const tocGroups = Array.from(document.querySelectorAll('[data-toc-group]'));
       const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
@@ -359,8 +375,9 @@ const hasToc = tocGroups.length > 0;
           const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
 
           if (bar) bar.style.width = `${pct}%`;
+          if (tocBar) tocBar.style.width = `${pct}%`;
           if (pctLabel) pctLabel.textContent = `${Math.round(pct)}%`;
-          if (backToTop) backToTop.classList.toggle('hidden', scrollTop < 320);
+          if (backToTopWrap) backToTopWrap.classList.toggle('hidden', scrollTop < 320);
 
           if (headingElements.length > 0 && Date.now() > manualLockUntil) {
             const atBottom = docHeight > 0 && scrollTop >= docHeight - 24;

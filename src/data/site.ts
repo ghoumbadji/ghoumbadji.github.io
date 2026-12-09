@@ -8,16 +8,14 @@ export const SITE = {
   name: 'Georges Houmbadji',
   title: 'georges.houmbadji',
   description:
-    'Personal blog, projects, and thoughts by Georges Houmbadji, AI Engineer specializing in Search, Recommendation Systems, and Generative AI.',
-  role: 'AI Engineer',
+    'Personal website, technical notes, research, and thoughts by Georges Houmbadji, AI Engineer in Paris.',
   socials: {
     github: 'https://github.com/ghoumbadji',
     linkedin: 'https://www.linkedin.com/in/ghoumbadji',
   } satisfies SocialLinks,
   nav: [
-    { label: 'About me', href: '/about' },
-    { label: 'Posts', href: '/posts' },
-    { label: 'Projects', href: '/projects' },
+    { label: 'Blog', href: '/blog' },
+    { label: 'Research', href: '/research' },
     { label: 'Thoughts', href: '/thoughts' },
   ],
 } as const;

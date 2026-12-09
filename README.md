@@ -1,19 +1,18 @@
 # georges.houmbadji (`github.io`)
 
-A minimalist, static personal blog and research website for **Georges Houmbadji**, built with **Astro**, **TypeScript**, **Tailwind CSS**, and **Markdown/MDX**, ready for **GitHub Pages**.
+A minimalist, static personal website, technical blog, and research archive for **Georges Houmbadji**, built with **Astro**, **TypeScript**, **Tailwind CSS**, and **Markdown/MDX**, deployed to **GitHub Pages** (`https://ghoumbadji.github.io/`).
 
 ## Features
 
-- **Swiss Editorial Design**: Pure white background (`#FFFFFF`), **Source Sans Pro** (`Source Sans 3`) typography, a single cultured vermilion accent (`#B83B1D`), hairline dividers, and an optional light/dark mode toggle. Guided by the persisted `ui-ux-pro-max` design system in `design-system/georges.houmbadji/MASTER.md`.
-- **Home (`/`)**: Sober editorial hero inspired by [shikun.io](https://shikun.io/) paired with unified Lil'Log-style post cards.
-- **About me (`/about`)**: Numbered 2-column layout (`01 / Background`, `02 / Work`, `03 / Expertise`, `04 / Connect`) inspired by [shikun.io/about](https://shikun.io/about).
-- **Posts (`/posts`)**:
-  - Instant client-side **search bar at the top** supporting combined **keyword + tag filtering** (with keyboard shortcut `/` and shareable `?q=...&tag=...` URLs).
-  - Clean Lil'Log-style stacked post cards with reading time estimates.
-  - Native **LaTeX math** rendering via KaTeX, **Shiki** syntax highlighting with copy buttons, left sticky Table of Contents, and RSS feed (`/rss.xml`).
-- **Projects (`/projects`)**: Minimalist archive grouped by **bold domains**, each with a short description followed by a clean Google Research style row list of clickable project links.
-- **Thoughts (`/thoughts`)**: Clickable underlined links grouped by year, opening dedicated thought pages (`/thoughts/[slug]`) or optional external URLs.
-- **Automated Deployment**: Ready-to-use GitHub Actions workflow (`.github/workflows/deploy.yml`) for GitHub Pages.
+- **Minimalist Research Aesthetic**: White background (`#ffffff`), cool gray hierarchy (`#222222`, `#666666`, `#f6f7f9`, `#eaeaea`), scientific blue accent (`#1a5fb4`), single native system sans-serif typography (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`), and light/dark mode toggle.
+- **Home (`/`)**: Profile header with portrait photo, bio (`About me`), plain-text GitHub & LinkedIn links, a sticky right **News** sidebar, and the 3 latest blog articles.
+- **Blog (`/blog`)**:
+  - Instant client-side **search bar** supporting combined **keyword + tag filtering** (with `/` shortcut and shareable `?q=...&tag=...` URLs).
+  - Unified Lil'Log-style blog cards with reading time estimates.
+  - Native **LaTeX math** rendering via KaTeX, **Shiki** syntax highlighting with copy buttons, collapsible sticky left **Table of Contents** with reading progress, and RSS feed (`/rss.xml`).
+- **Research (`/research`)**: Dedicated page for selected publications, preprints, and technical reports.
+- **Thoughts (`/thoughts`)**: Clickable underlined personal reflections grouped by year, opening dedicated pages (`/thoughts/[slug]`) or optional external links.
+- **Automated Deployment**: GitHub Actions workflow (`.github/workflows/deploy.yml`) targeting GitHub Pages.
 
 ---
 
@@ -21,13 +20,6 @@ A minimalist, static personal blog and research website for **Georges Houmbadji*
 
 - **Node.js** `>= 20.x`
 - **npm** `>= 10.x`
-
-Check your local versions:
-
-```bash
-node -v
-npm -v
-```
 
 ---
 
@@ -47,7 +39,7 @@ npm -v
 
    Open `http://localhost:4321` in your browser.
 
-3. **Build for production** (runs Astro/TypeScript checks and static build):
+3. **Build for production** (runs TypeScript/Astro checks and static build):
 
    ```bash
    npm run build
@@ -67,124 +59,58 @@ npm -v
 .
 ├── .github/workflows/deploy.yml   # Automated GitHub Pages deployment
 ├── public/
-│   └── favicon.svg                # Site favicon
+│   ├── favicon.svg                # Site favicon
+│   ├── images/profile.jpg         # Profile portrait
+│   ├── robots.txt                 # Crawler & sitemap directives
+│   └── .nojekyll                  # Disables legacy Jekyll processing
 ├── src/
-│   ├── components/                # Header, Footer, PostCard, ProjectArea, SocialLinks
+│   ├── components/
+│   │   ├── BlogCard.astro         # Unified blog article card
+│   │   ├── EntryPager.astro       # Shared Previous / Next navigation
+│   │   ├── Footer.astro           # Site footer
+│   │   ├── Header.astro           # Navigation bar & theme toggle
+│   │   └── PageHeader.astro       # Unified 32px archive page header
 │   ├── content/
-│   │   ├── posts/                 # Blog posts (.md / .mdx)
+│   │   ├── blog/                  # Blog articles (.md / .mdx)
 │   │   └── thoughts/              # Personal thoughts (.md / .mdx)
 │   ├── data/
-│   │   ├── site.ts                # Handle, expertise, GitHub & LinkedIn links
-│   │   └── projects.ts            # Project domains, descriptions, and links
+│   │   ├── news.ts                # Homepage News / Highlights entries
+│   │   ├── publications.ts        # Selected publications entries
+│   │   └── site.ts                # Site metadata, nav items & social URLs
 │   ├── layouts/
-│   │   ├── BaseLayout.astro       # Global layout, metadata, white theme & fonts
-│   │   └── PostLayout.astro       # Article page layout (TOC, progress bar, code copy)
+│   │   ├── BaseLayout.astro       # Global shell, theme toggle & metadata
+│   │   └── BlogLayout.astro       # Article layout (left TOC, KaTeX, code copy)
 │   ├── pages/
-│   │   ├── index.astro            # Home page (hero + latest posts)
-│   │   ├── about.astro            # About me page (01 / Background, 02 / Work, etc.)
-│   │   ├── posts/
-│   │   │   ├── index.astro        # Posts list with top keyword/tag search
-│   │   │   └── [slug].astro       # Individual post route
-│   │   ├── projects.astro         # Minimalist Projects page
-│   │   ├── thoughts/              # Clickable Thoughts list & individual pages
-│   │   └── rss.xml.ts             # RSS feed endpoint
+│   │   ├── index.astro            # Home page (profile, About me, News sidebar & 3 latest articles)
+│   │   ├── blog/
+│   │   │   ├── index.astro        # Blog archive with keyword & tag search
+│   │   │   └── [slug].astro       # Individual blog article route
+│   │   ├── research.astro         # Research / Selected Publications page
+│   │   ├── thoughts/
+│   │   │   ├── index.astro        # Thoughts archive grouped by year
+│   │   │   └── [slug].astro       # Individual thought route
+│   │   ├── rss.xml.ts             # RSS feed endpoint
+│   │   └── 404.astro              # Custom 404 page
 │   ├── styles/
-│   │   └── global.css             # Global theme variables, typography, prose styles
+│   │   └── global.css             # Theme tokens, typography & article prose styles
 │   ├── utils/
-│   │   ├── readingTime.ts         # Reading time estimator
+│   │   ├── content.ts             # Published collection queries & pagination helpers
+│   │   ├── readingTime.ts         # Markdown stripping & reading time estimator
 │   │   └── url.ts                 # Base path & date formatting helpers
-│   └── content.config.ts          # Zod schemas for posts & thoughts
-├── astro.config.mjs               # Astro, KaTeX, Shiki, and site URL configuration
+│   └── content.config.ts          # Zod schemas for blog & thoughts
+├── Add_a_blog_post.md             # Guide for publishing new blog articles
+├── deploy.md                      # Step-by-step GitHub Pages deployment guide
+├── astro.config.mjs               # Astro, KaTeX, Shiki, and site URL config
 └── package.json
 ```
 
 ---
 
-## Customizing Your Content
+## Managing Content
 
-### 1. Update Your Bio, Expertise, GitHub & LinkedIn (`src/data/site.ts`)
-
-Edit `src/data/site.ts` to update your real URLs (`socials.github`, `socials.linkedin`), homepage lede, bio paragraphs, and expertise cards.
-
-### 2. Add a New Blog Post (`src/content/posts/`)
-
-Create a new `.md` or `.mdx` file in `src/content/posts/`, for example `src/content/posts/my-new-post.md`:
-
-```markdown
----
-title: "My New Technical Post"
-description: "A concise 1-2 sentence summary shown on the Posts page."
-date: 2026-11-20
-tags: ["llms", "information-retrieval"]
-math: true
-draft: false
----
-
-Write your post in standard Markdown. Inline math like $E = mc^2$ and display blocks:
-
-$$
-\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
-$$
-
-are rendered automatically with KaTeX.
-```
-
-- Set `draft: true` to hide a work-in-progress post from production builds.
-- Tags added in frontmatter automatically appear in the filter bar at the top of `/posts`.
-
-### 3. Update Projects & Real Project Images (`src/data/projects.ts`)
-
-Edit `OPEN_SOURCE_PROJECTS`, `INDUSTRY_PROJECTS`, and `PUBLICATION_MOCKS` in `src/data/projects.ts`:
-- **Open-source projects (`OPEN_SOURCE_PROJECTS`)**: Displayed in the 2-column gallery with GitHub links.
-  - To use a **real image** (screenshot, architecture diagram, or cover), drop a `.png`, `.webp`, or `.jpg` (recommended `1280x800` / `16:10`) into `public/images/projects/` and set `image: '/images/projects/your-file.png'`.
-  - If `image` is omitted, the card automatically renders a unified Swiss typographic cover matching the rest of the gallery.
-- **Industry & applied systems (`INDUSTRY_PROJECTS`)**: Clean section for proprietary or academic systems without public source code.
-- **Selected publications (`PUBLICATION_MOCKS`)**: Transparent placeholder layout ready to be replaced when papers or preprints are published.
-
-### 4. Add a New Thought (`src/content/thoughts/`)
-
-Create a new `.md` file in `src/content/thoughts/`, for example `src/content/thoughts/2026-11-my-note.md`:
-
-```markdown
----
-title: "My short reflection title"
-date: 2026-11-20
----
-
-Your short personal reflection goes here.
-```
-
----
-
-## Deploying to GitHub Pages (`github.io`)
-
-### Option A: User Site (`https://<username>.github.io`)
-
-1. Create a GitHub repository named `<your-username>.github.io`.
-2. In `astro.config.mjs`, set:
-   ```js
-   site: 'https://<your-username>.github.io',
-   base: '/',
-   ```
-3. Push this project to the `main` branch:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial blog setup"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-username>.github.io.git
-   git push -u origin main
-   ```
-4. In your GitHub repository, go to **Settings -> Pages -> Build and deployment -> Source** and select **GitHub Actions**.
-5. Every push to `main` automatically builds and deploys the site via `.github/workflows/deploy.yml`.
-
-### Option B: Project Site (`https://<username>.github.io/<repo-name>`)
-
-In `astro.config.mjs`, set both `site` and `base`:
-
-```js
-site: 'https://<your-username>.github.io',
-base: '/<repo-name>',
-```
-
-All internal links automatically respect `base`.
+- **Add a blog article**: Follow [Add_a_blog_post.md](./Add_a_blog_post.md) and drop a `.md` / `.mdx` file into `src/content/blog/`.
+- **Add a thought**: Drop a `.md` file (`title`, `date`, optional `url` or `draft`) into `src/content/thoughts/`.
+- **Update News**: Edit `src/data/news.ts`.
+- **Update publications**: Edit `src/data/publications.ts`.
+- **Update profile & links**: Edit `src/pages/index.astro` and `src/data/site.ts`.
+- **Deploy**: Follow [deploy.md](./deploy.md). Every push to `main` builds and deploys automatically via `.github/workflows/deploy.yml`.

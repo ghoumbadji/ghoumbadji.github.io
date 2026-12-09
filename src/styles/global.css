@@ -4,44 +4,37 @@
 
 @layer base {
   :root {
-    --font-sans: "Source Sans Pro", ui-sans-serif, system-ui, -apple-system,
-      BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco,
       Consolas, "Liberation Mono", "Courier New", monospace;
 
     --bg: #ffffff;
-    --surface: #ffffff;
-    --surface-subtle: #faf9f7;
-    --text-primary: #000000d9;
-    --text-secondary: #43423f;
-    --text-muted: #5c5b57;
-    --subtitle-color: #00000099;
-    --border: #e8e6e1;
-    --border-strong: #cfc9bf;
+    --surface-subtle: #f6f7f9;
+    --text-primary: #222222;
+    --text-muted: #666666;
+    --subtitle-color: rgba(34, 34, 34, 0.65);
+    --border: #eaeaea;
+    --border-strong: #d4d4d4;
 
-    --accent: oklch(0.529733 0.120103 46.6563);
-    --accent-hover: oklch(0.45 0.115 46.6563);
-    --accent-soft: oklch(0.955 0.025 46.6563);
-    --accent-border: oklch(0.82 0.055 46.6563);
-    --subheading-blue: oklab(0.476323 -0.024481 -0.0924349 / 0.955294);
+    --accent: #1a5fb4;
+    --accent-hover: #144b90;
+    --accent-soft: #eef4fc;
+    --accent-border: #c5daf4;
   }
 
   html.dark {
-    --bg: #111110;
-    --surface: #151514;
-    --surface-subtle: #1b1b19;
-    --text-primary: #efefec;
-    --text-secondary: #b5b4ae;
-    --text-muted: #8f8e88;
-    --subtitle-color: rgba(239, 239, 236, 0.68);
-    --border: #282825;
-    --border-strong: #403f3a;
+    --bg: #161616;
+    --surface-subtle: #1f1f1f;
+    --text-primary: #e6e6e6;
+    --text-muted: #999999;
+    --subtitle-color: rgba(230, 230, 230, 0.68);
+    --border: #2a2a2a;
+    --border-strong: #3d3d3d;
 
-    --accent: oklch(0.73 0.12 46.6563);
-    --accent-hover: oklch(0.8 0.11 46.6563);
-    --accent-soft: oklch(0.73 0.12 46.6563 / 0.15);
-    --accent-border: oklch(0.73 0.12 46.6563 / 0.36);
-    --subheading-blue: oklab(0.74 -0.024 -0.092 / 0.96);
+    --accent: #6aa8ff;
+    --accent-hover: #8bbcff;
+    --accent-soft: rgba(106, 168, 255, 0.14);
+    --accent-border: rgba(106, 168, 255, 0.35);
   }
 
   html {
@@ -53,15 +46,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-kerning: normal;
-    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   body {
     background-color: var(--bg);
     color: var(--text-primary);
-    font-size: 16px;
-    line-height: 1.68;
+    font-size: 15px;
+    line-height: 1.65;
     min-height: 100vh;
   }
 
@@ -103,63 +94,37 @@
   }
 }
 
-.name-highlight {
-  background: linear-gradient(
-    to top,
-    var(--accent-soft) 0%,
-    var(--accent-soft) 32%,
-    transparent 32%
-  );
-  padding: 0 0.08em;
-}
-
 .editorial-link {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-  transition: color 150ms ease, text-decoration-color 150ms ease;
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 150ms ease;
 }
 
 .editorial-link:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
-}
-
-.hero-domain-trigger {
-  font-weight: 600;
-  color: var(--text-primary);
+  color: var(--accent-hover);
   text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--border-strong);
-  text-underline-offset: 4px;
-  background: transparent;
-  border: none;
-  padding: 0;
-  transition: color 150ms ease, text-decoration-color 150ms ease;
-}
-
-.hero-domain-trigger:hover,
-.hero-domain-trigger[data-active="true"] {
-  color: var(--accent);
-  text-decoration-style: solid;
-  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
 }
 
 .tabular-date {
   font-variant-numeric: tabular-nums;
 }
 
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 .article-toc-link {
   display: block;
   border-left: 2px solid transparent;
-  padding: 0.24rem 0 0.24rem 0.75rem;
+  border-radius: 0 5px 5px 0;
+  padding: 0.34rem 0.5rem 0.34rem 0.8rem;
   font-size: 13px;
   line-height: 1.44;
   color: var(--text-primary);
   text-decoration: none;
-  transition: opacity 150ms ease, border-color 150ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .article-toc-link--l1 {
@@ -168,21 +133,35 @@
 
 .article-toc-link--l2 {
   font-weight: 400;
-  padding-left: 1.3rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  padding-left: 1.45rem;
+  color: var(--text-muted);
 }
 
 .article-toc-link:hover {
+  background-color: var(--surface-subtle);
   border-left-color: var(--border-strong);
+  color: var(--text-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .article-toc-link.is-active {
+  background-color: var(--surface-subtle);
   color: var(--text-primary);
   border-left-color: var(--text-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1.5px;
+}
+
+.toc-chevron {
+  transition: transform 150ms ease;
+}
+
+.toc-group.is-open > .article-toc-link .toc-chevron {
+  transform: rotate(90deg);
 }
 
 .toc-children {
@@ -207,26 +186,26 @@ html.dark .astro-code span {
   --tw-prose-counters: var(--text-muted);
   --tw-prose-bullets: var(--text-muted);
   --tw-prose-hr: var(--border);
-  --tw-prose-quotes: var(--text-secondary);
+  --tw-prose-quotes: var(--text-muted);
   --tw-prose-quote-borders: var(--accent);
   --tw-prose-code: var(--text-primary);
   --tw-prose-th-borders: var(--border-strong);
   --tw-prose-td-borders: var(--border);
   max-width: none;
   font-size: 16px;
-  line-height: 1.76;
+  line-height: 1.75;
 }
 
 .article-prose {
   font-size: 16px;
-  line-height: 1.78;
+  line-height: 1.76;
   counter-reset: section-h2;
 }
 
 .article-prose p,
 .article-prose li {
   font-size: 16px;
-  line-height: 1.78;
+  line-height: 1.76;
 }
 
 .article-prose h2,
@@ -237,8 +216,8 @@ html.dark .astro-code span {
 .article-prose h2 {
   font-size: 32px;
   line-height: 1.22;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--accent);
   margin-top: 2.2em;
   margin-bottom: 0.65em;
@@ -267,7 +246,7 @@ html.dark .astro-code span {
 .article-prose h2#references + ul {
   font-size: 14.5px;
   line-height: 1.65;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .article-prose h2#references + ol li,
@@ -280,8 +259,8 @@ html.dark .astro-code span {
   font-size: 22px;
   line-height: 1.32;
   font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--subheading-blue);
+  letter-spacing: -0.01em;
+  color: var(--accent);
   margin-top: 1.8em;
   margin-bottom: 0.55em;
   scroll-margin-top: 2.5rem;
@@ -297,7 +276,6 @@ html.dark .astro-code span {
   display: inline-flex;
   align-items: center;
   margin-left: 0.45rem;
-  font-family: var(--font-mono);
   font-size: 0.58em;
   font-weight: 500;
   color: var(--text-muted);
@@ -322,17 +300,16 @@ html.dark .astro-code span {
 }
 
 .prose a {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  color: var(--accent);
+  text-decoration: none;
   font-weight: 500;
   transition: color 150ms ease;
 }
 
 .prose a:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .prose :not(pre) > code {
@@ -400,7 +377,7 @@ html.dark .astro-code span {
   background-color: var(--surface-subtle);
   padding: 0.9rem 1.2rem;
   border-radius: 0 6px 6px 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .prose blockquote p::before,
@@ -426,7 +403,7 @@ html.dark .astro-code span {
 .prose tbody td {
   padding: 0.65rem 0.85rem;
   border-bottom: 1px solid var(--border);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .prose tbody tr:hover td {

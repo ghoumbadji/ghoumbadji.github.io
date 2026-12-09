@@ -1,0 +1,43 @@
+---
+import type { AdjacentEntry } from '../utils/content';
+import { withBase } from '../utils/url';
+
+interface Props {
+  prev?: AdjacentEntry | null;
+  next?: AdjacentEntry | null;
+  basePath: string;
+  ariaLabel: string;
+}
+
+const { prev, next, basePath, ariaLabel } = Astro.props;
+---
+
+{
+  (prev || next) && (
+    <nav
+      aria-label={ariaLabel}
+      class="mt-14 grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+    >
+      <div>
+        {prev && (
+          <a href={withBase(`${basePath}/${prev.id}`)} class="group block">
+            <span class="text-xs text-[var(--text-muted)]">&larr; Previous</span>
+            <p class="mt-1 text-[15.5px] font-semibold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
+              {prev.title}
+            </p>
+          </a>
+        )}
+      </div>
+      <div class="sm:text-right">
+        {next && (
+          <a href={withBase(`${basePath}/${next.id}`)} class="group block">
+            <span class="text-xs text-[var(--text-muted)]">Next &rarr;</span>
+            <p class="mt-1 text-[15.5px] font-semibold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
+              {next.title}
+            </p>
+          </a>
+        )}
+      </div>
+    </nav>
+  )
+}

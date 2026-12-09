@@ -1,11 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { getPublishedThoughts } from '../../utils/content';
 import { formatDate, withBase } from '../../utils/url';
 
-const thoughts = (await getCollection('thoughts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const thoughts = await getPublishedThoughts();
 
 const years = Array.from(new Set(thoughts.map((t) => t.data.date.getUTCFullYear()))).sort(
   (a, b) => b - a
@@ -16,15 +15,10 @@ const years = Array.from(new Set(thoughts.map((t) => t.data.date.getUTCFullYear(
   title="Thoughts"
   description="Short personal notes, reading reflections, and informal musings by Georges Houmbadji."
 >
-  <header class="mb-10 pb-6 border-b border-[var(--border)]">
-    <h1 class="text-[32px] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--text-primary)]">
-      Thoughts
-    </h1>
-    <p class="mt-2 text-[0.98rem] leading-relaxed text-[var(--text-secondary)]">
-      Shorter personal notes, reading takeaways, and reflections that do not require a full blog
-      post.
-    </p>
-  </header>
+  <PageHeader
+    title="Thoughts"
+    description="Shorter personal notes, reading takeaways, and reflections that do not require a full blog post."
+  />
 
   <div class="space-y-11">
     {
@@ -32,7 +26,7 @@ const years = Array.from(new Set(thoughts.map((t) => t.data.date.getUTCFullYear(
         const items = thoughts.filter((t) => t.data.date.getUTCFullYear() === year);
         return (
           <section>
-            <h2 class="tabular-date mb-4 font-mono text-xs font-semibold tracking-wider text-[var(--accent)]">
+            <h2 class="tabular-date mb-4 text-xs font-semibold tracking-wider text-[var(--accent)]">
               {year}
             </h2>
             <ul class="space-y-3.5 border-t border-[var(--border)] pt-4">
@@ -52,7 +46,7 @@ const years = Array.from(new Set(thoughts.map((t) => t.data.date.getUTCFullYear(
                     </a>
                     <time
                       datetime={entry.data.date.toISOString()}
-                      class="tabular-date shrink-0 font-mono text-xs text-[var(--text-muted)]"
+                      class="tabular-date shrink-0 text-xs text-[var(--text-muted)]"
                     >
                       {formatDate(entry.data.date, 'short')}
                     </time>

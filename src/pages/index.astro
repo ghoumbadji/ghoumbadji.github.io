@@ -1,101 +1,170 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
-import LatentHeroCanvas from '../components/LatentHeroCanvas.astro';
+import BlogCard from '../components/BlogCard.astro';
+import { NEWS_ITEMS } from '../data/news';
 import { SITE } from '../data/site';
+import { getPublishedBlogEntries } from '../utils/content';
 import { withBase } from '../utils/url';
 import { getReadingTime } from '../utils/readingTime';
 
-const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
-const latestPosts = allPosts.slice(0, 5);
+const allEntries = await getPublishedBlogEntries();
+const latestEntries = allEntries.slice(0, 3);
 ---
 
 <BaseLayout>
-  <section class="grid grid-cols-1 items-center gap-10 pt-2 pb-16 md:grid-cols-[1.12fr_0.88fr] md:gap-12 sm:pt-4 sm:pb-20">
-    <div>
-      <h1 class="text-[2.7rem] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[3.2rem]">
-        Hello<span class="text-[var(--accent)]">.</span>
-      </h1>
-
-      <p class="mt-5 text-[1.16rem] leading-[1.72] text-[var(--text-primary)]">
-        I'm <strong class="font-semibold"><span class="name-highlight">{SITE.name}</span></strong>,
-        an AI Engineer turning applied research into dependable software across{' '}
-        <button type="button" data-hero-domain="search" data-active="true" class="hero-domain-trigger">
-          Search
-        </button>,{' '}
-        <button type="button" data-hero-domain="recsys" data-active="false" class="hero-domain-trigger">
-          Recommendation Systems
-        </button>, and{' '}
-        <button type="button" data-hero-domain="genai" data-active="false" class="hero-domain-trigger">
-          Generative AI
-        </button>.
-      </p>
-
-      <p class="mt-3.5 text-[1.04rem] italic leading-[1.72] text-[var(--text-secondary)]">
-        This notebook gathers technical deep-dives, open-source systems, and personal notes on
-        making AI reliable, interpretable, and genuinely useful.
-      </p>
-
-      <div class="mt-7 flex flex-wrap items-center gap-5 border-t border-[var(--border)] pt-6">
-        <a
-          href={withBase('/about')}
-          class="inline-flex items-center gap-2 rounded-md border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 py-2 text-[0.94rem] font-medium text-[var(--bg)] transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent)]"
-        >
-          <span>About me</span>
-          <span aria-hidden="true">&rarr;</span>
-        </a>
-
-        <a
-          href={withBase('/projects')}
-          class="text-[0.96rem] font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] decoration-[1.5px] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-        >
-          Projects &rarr;
-        </a>
-
-        <a
-          href={withBase('/thoughts')}
-          class="text-[0.96rem] font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] decoration-[1.5px] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-        >
-          Thoughts &rarr;
-        </a>
-      </div>
-    </div>
-
-    <div>
-      <LatentHeroCanvas />
-    </div>
-  </section>
-
-  <section class="border-t border-[var(--border)] pt-12 sm:pt-14">
-    <div class="mb-6 flex items-baseline justify-between gap-4">
-      <h2 class="text-[1.3rem] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-        Latest posts
-      </h2>
-      <a
-        href={withBase('/posts')}
-        class="text-[0.95rem] text-[var(--accent)] transition-colors duration-150 hover:text-[var(--accent-hover)] hover:underline underline-offset-4"
-      >
-        All {allPosts.length} posts &rarr;
-      </a>
-    </div>
-
-    <div class="space-y-4">
-      {
-        latestPosts.map((post) => (
-          <PostCard
-            id={post.id}
-            title={post.data.title}
-            description={post.data.description}
-            date={post.data.date}
-            readingTime={getReadingTime(post.body)}
-            tags={post.data.tags}
-            headingLevel="h3"
+  <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-9">
+    <div class="min-w-0">
+      <header class="pb-9">
+        <div class="grid grid-cols-1 items-center gap-5 sm:grid-cols-[120px_1fr] sm:gap-7">
+          <img
+            src={withBase('/images/profile.jpg')}
+            alt={SITE.name}
+            width="120"
+            height="120"
+            class="h-[104px] w-[104px] rounded-full border border-[var(--border)] object-cover object-top sm:h-[120px] sm:w-[120px]"
           />
-        ))
-      }
+
+          <div>
+            <h1 class="text-[32px] font-medium leading-[1.2] tracking-[-0.015em] text-[var(--text-primary)]">
+              {SITE.name}
+            </h1>
+            <p class="mt-1.5 text-[17px] text-[var(--text-muted)]">
+              AI Engineer &middot; Onepoint, Paris
+            </p>
+
+            <div class="mt-3 flex flex-wrap items-center gap-4 text-[14px]">
+              <a
+                href={SITE.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="editorial-link"
+              >
+                GitHub
+              </a>
+              <a
+                href={SITE.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="editorial-link"
+              >
+                LinkedIn
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="pt-1 pb-11">
+        <h2 class="mb-5 border-b-2 border-[var(--accent)] pb-2 text-[1.3rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+          About me
+        </h2>
+
+        <div class="space-y-4 text-[15.5px] leading-[1.74] text-[var(--text-muted)]">
+          <p>
+            I am an <strong class="font-medium text-[var(--text-primary)]">AI Engineer</strong>{' '}
+            working at the intersection of applied research and software engineering, taking LLM and
+            agentic systems from experimental design to production. My work has spanned projects such
+            as an <strong class="font-medium text-[var(--text-primary)]">LLM-based cloud security auditing pipeline</strong>{' '}
+            for Google Workspace and an{' '}
+            <strong class="font-medium text-[var(--text-primary)]">agentic GraphRAG framework</strong>{' '}
+            for legacy code documentation. More recently, I have focused on contributing to an{' '}
+            <strong class="font-medium text-[var(--text-primary)]">end-to-end multi-agent platform</strong>{' '}
+            for consulting teams and applying autonomous agents to the software development lifecycle,
+            with particular attention to evaluation, error analysis, and reliability.
+          </p>
+
+          <p>
+            I hold a Master's degree in Artificial Intelligence from{' '}
+            <a
+              href="https://www.ece.fr/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="editorial-link"
+            >
+              ECE Paris
+            </a>, where I conducted research at the LyRIDS Lab on hybrid text and graph embeddings for
+            hate speech detection, and a Bachelor's degree in Computer Science from{' '}
+            <a
+              href="https://www.epitech.eu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="editorial-link"
+            >
+              Epitech
+            </a>{' '}
+            focused on low-level systems and algorithms. I gravitate toward architectures that are
+            empirically grounded, interpretable, and dependable under real-world constraints.
+          </p>
+
+          <p>
+            This site is my notebook for my{' '}
+            <a href={withBase('/blog')} class="editorial-link">blog</a>,{' '}
+            <a href={withBase('/research')} class="editorial-link">research</a>, and
+            shorter <a href={withBase('/thoughts')} class="editorial-link">thoughts</a>. If you are
+            working on similar challenges or exploring open problems in applied AI, I am always happy
+            to connect and exchange ideas.
+          </p>
+        </div>
+      </section>
+
+      <section class="pt-1">
+        <div class="mb-6 flex items-baseline justify-between gap-4 border-b-2 border-[var(--accent)] pb-2">
+          <h2 class="text-[1.3rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+            Latest from the blog
+          </h2>
+          <a
+            href={withBase('/blog')}
+            class="text-[14px] text-[var(--accent)] transition-colors duration-150 hover:text-[var(--accent-hover)] hover:underline underline-offset-4"
+          >
+            All {allEntries.length} articles &rarr;
+          </a>
+        </div>
+
+        <div class="space-y-4">
+          {
+            latestEntries.map((entry) => (
+              <BlogCard
+                id={entry.id}
+                title={entry.data.title}
+                description={entry.data.description}
+                date={entry.data.date}
+                readingTime={getReadingTime(entry.body)}
+                tags={entry.data.tags}
+                headingLevel="h3"
+              />
+            ))
+          }
+        </div>
+      </section>
     </div>
-  </section>
+
+    <aside aria-label="News" class="lg:sticky lg:top-6">
+      <div class="thin-scroll rounded-lg bg-[var(--surface-subtle)] px-4 py-3.5 text-[13px] lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+        <h2 class="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          News
+        </h2>
+
+        <ul class="divide-y divide-[var(--border)]">
+          {
+            NEWS_ITEMS.map((item) => (
+              <li class="py-2.5 first:pt-1 last:pb-0.5">
+                <time class="block text-[12px] font-semibold text-[var(--accent)]">
+                  {item.date}
+                </time>
+                <p class="mt-0.5 leading-[1.55] text-[var(--text-muted)]">
+                  {item.lead}
+                  {item.highlight && (
+                    <strong class="font-medium text-[var(--text-primary)]">
+                      {item.highlight}
+                    </strong>
+                  )}
+                  {item.tail}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
 </BaseLayout>

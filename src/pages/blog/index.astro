@@ -1,16 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { getPublishedBlogEntries } from '../../utils/content';
 import { getReadingTime } from '../../utils/readingTime';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const entries = await getPublishedBlogEntries();
 
 const tagCountMap = new Map<string, number>();
-for (const post of posts) {
-  for (const tag of post.data.tags) {
+for (const entry of entries) {
+  for (const tag of entry.data.tags) {
     const normalized = tag.toLowerCase();
     tagCountMap.set(normalized, (tagCountMap.get(normalized) ?? 0) + 1);
   }
@@ -22,17 +21,14 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
 });
 ---
 
-<BaseLayout title="Posts" description="Technical articles, deep-dives, and research notes.">
-  <header class="mb-8">
-    <h1 class="text-[32px] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--text-primary)]">
-      Posts
-    </h1>
-    <p class="mt-2 text-[0.98rem] text-[var(--text-secondary)]">
-      Technical articles, research summaries, and engineering notes.
-    </p>
-  </header>
+<BaseLayout title="Blog" description="Technical articles, deep-dives, and research notes.">
+  <PageHeader
+    title="Blog"
+    description="Technical articles, research summaries, and engineering notes."
+    bordered={false}
+  />
 
-  <section aria-label="Search and filter posts" class="mb-8 space-y-4">
+  <section aria-label="Search and filter blog articles" class="mb-8 space-y-4">
     <div class="relative">
       <svg
         aria-hidden="true"
@@ -49,11 +45,11 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
       </svg>
 
       <input
-        id="post-search-input"
+        id="blog-search-input"
         type="search"
         autocomplete="off"
         placeholder="Search by keyword or tag..."
-        aria-label="Search posts by keyword or tag"
+        aria-label="Search blog articles by keyword or tag"
         class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] py-2.5 pr-16 pl-10 text-[0.96rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:border-[var(--accent)] focus:outline-none"
       />
 
@@ -84,7 +80,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
             aria-pressed="true"
             class="tag-filter-btn cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors duration-150 border-[var(--accent)] bg-[var(--accent)] text-white"
           >
-            All ({posts.length})
+            All ({entries.length})
           </button>
 
           {tags.map(([tag, count]) => (
@@ -92,7 +88,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
               type="button"
               data-filter-tag={tag}
               aria-pressed="false"
-              class="tag-filter-btn cursor-pointer rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              class="tag-filter-btn cursor-pointer rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               #{tag} <span class="opacity-60">({count})</span>
             </button>
@@ -102,8 +98,8 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
     }
 
     <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
-      <p id="post-count-label" class="tabular-date font-mono">
-        {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+      <p id="blog-count-label" class="tabular-date">
+        {entries.length} {entries.length === 1 ? 'article' : 'articles'}
       </p>
       <button
         id="reset-filters-btn"
@@ -115,17 +111,17 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
     </div>
   </section>
 
-  <section id="posts-list" class="space-y-4">
+  <section id="blog-list" class="space-y-4">
     {
-      posts.map((post) => (
-        <PostCard
-          id={post.id}
-          title={post.data.title}
-          description={post.data.description}
-          date={post.data.date}
-          readingTime={getReadingTime(post.body)}
-          tags={post.data.tags}
-          searchBody={post.body?.slice(0, 4000) ?? ''}
+      entries.map((entry) => (
+        <BlogCard
+          id={entry.id}
+          title={entry.data.title}
+          description={entry.data.description}
+          date={entry.data.date}
+          readingTime={getReadingTime(entry.body)}
+          tags={entry.data.tags}
+          searchBody={entry.body?.slice(0, 4000) ?? ''}
           headingLevel="h2"
         />
       ))
@@ -133,10 +129,10 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
   </section>
 
   <div
-    id="posts-empty-state"
+    id="blog-empty-state"
     class="hidden rounded-[10px] border border-dashed border-[var(--border-strong)] px-6 py-14 text-center"
   >
-    <p class="text-[1rem] font-medium text-[var(--text-primary)]">No matching posts found.</p>
+    <p class="text-[1rem] font-medium text-[var(--text-primary)]">No matching articles found.</p>
     <p class="mt-1 text-sm text-[var(--text-muted)]">
       Try a different keyword or clear the active tag filters.
     </p>
@@ -151,15 +147,15 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
 
   <script is:inline>
     (() => {
-      const searchInput = document.getElementById('post-search-input');
+      const searchInput = document.getElementById('blog-search-input');
       const clearBtn = document.getElementById('search-clear-btn');
       const kbdHint = document.getElementById('search-kbd-hint');
-      const countLabel = document.getElementById('post-count-label');
+      const countLabel = document.getElementById('blog-count-label');
       const resetBtn = document.getElementById('reset-filters-btn');
       const emptyResetBtn = document.getElementById('empty-reset-btn');
-      const emptyState = document.getElementById('posts-empty-state');
+      const emptyState = document.getElementById('blog-empty-state');
       const filterButtons = Array.from(document.querySelectorAll('.tag-filter-btn'));
-      const cards = Array.from(document.querySelectorAll('.post-card'));
+      const cards = Array.from(document.querySelectorAll('.blog-card'));
 
       if (!searchInput) return;
 
@@ -187,7 +183,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
       const inactiveClasses = [
         'border-[var(--border)]',
         'bg-[var(--bg)]',
-        'text-[var(--text-secondary)]',
+        'text-[var(--text-muted)]',
       ];
 
       function syncTagButtons() {
@@ -249,8 +245,8 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
 
         if (countLabel) {
           countLabel.textContent = isFiltered
-            ? `${visibleCount} of ${total} ${total === 1 ? 'post' : 'posts'}`
-            : `${total} ${total === 1 ? 'post' : 'posts'}`;
+            ? `${visibleCount} of ${total} ${total === 1 ? 'article' : 'articles'}`
+            : `${total} ${total === 1 ? 'article' : 'articles'}`;
         }
 
         clearBtn?.classList.toggle('hidden', rawQuery.length === 0);

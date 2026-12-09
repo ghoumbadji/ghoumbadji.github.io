@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { PUBLICATION_MOCKS } from '../data/publications';
+---
+
+<BaseLayout
+  title="Research"
+  description="Research papers, preprints, and technical reports by Georges Houmbadji."
+>
+  <PageHeader
+    title="Research"
+    description="Research papers, preprints, and technical reports."
+  />
+
+  <section id="publications" class="rounded-xl bg-[var(--surface-subtle)] px-6 py-6">
+    <div class="mb-4 flex items-center justify-between gap-4 border-b-2 border-[var(--accent)] pb-2.5">
+      <h2 class="text-[1.25rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+        Selected Publications
+      </h2>
+      <span class="rounded-full border border-[var(--accent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+        Coming soon
+      </span>
+    </div>
+
+    <p class="mb-4 text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+      No peer-reviewed publications yet. This section is a placeholder layout for future research
+      papers and preprints.
+    </p>
+
+    <ul class="divide-y divide-[var(--border)] rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg)] px-4">
+      {
+        PUBLICATION_MOCKS.map((pub) => (
+          <li class="flex flex-col justify-between gap-2 py-4 opacity-75 sm:flex-row sm:items-center">
+            <div class="min-w-0">
+              <p class="text-[15px] font-medium text-[var(--text-muted)]">{pub.title}</p>
+              <p class="mt-1 text-[13px] text-[var(--text-muted)]">
+                <span>{pub.authors}</span>
+                <span class="mx-1.5" aria-hidden="true">&middot;</span>
+                <span class="italic">{pub.venue}</span>
+              </p>
+            </div>
+            <span class="shrink-0 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              {pub.status}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

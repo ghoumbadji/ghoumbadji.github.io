@@ -1,12 +1,12 @@
-# How to Add a New Blog Post
+# How to Add a New Blog Article
 
-Adding a new post to this blog takes only a few minutes. Everything (the post page, left Table of Contents, reading time, homepage listing, `/posts` search index, tag filters, sitemap, and RSS feed) updates automatically from a single Markdown file.
+Adding a new article to the blog takes only a few minutes. Everything (the article page, collapsible left Table of Contents, reading time, homepage listing, `/blog` search index, tag filters, sitemap, and RSS feed) updates automatically from a single Markdown file.
 
 ---
 
 ## Quick Checklist
 
-1. Create a `.md` (or `.mdx`) file inside `src/content/posts/`.
+1. Create a `.md` (or `.mdx`) file inside `src/content/blog/`.
 2. Fill in the YAML frontmatter (`title`, `description`, `date`, `tags`).
 3. Write your content using standard Markdown, LaTeX math, and code blocks.
 4. Preview locally with `npm run dev` and verify with `npm run build`.
@@ -14,22 +14,22 @@ Adding a new post to this blog takes only a few minutes. Everything (the post pa
 
 ---
 
-## Step 1: Create the Post File
+## Step 1: Create the Article File
 
-Create a new file in `src/content/posts/` using lowercase kebab-case. The filename automatically becomes the URL slug:
+Create a new file in `src/content/blog/` using lowercase kebab-case. The filename automatically becomes the URL slug:
 
 ```text
-src/content/posts/late-interaction-retrieval.md
--> https://ghoumbadji.github.io/posts/late-interaction-retrieval/
+src/content/blog/late-interaction-retrieval.md
+-> https://ghoumbadji.github.io/blog/late-interaction-retrieval/
 ```
 
-Use `.md` for standard Markdown posts, or `.mdx` if you want to embed custom interactive Astro/HTML components inside an article.
+Use `.md` for standard Markdown articles, or `.mdx` if you want to embed custom interactive Astro/HTML components inside an article.
 
 ---
 
 ## Step 2: Add the Frontmatter
 
-Every post must start with a YAML frontmatter block validated by `src/content.config.ts`:
+Every article must start with a YAML frontmatter block validated by `src/content.config.ts`:
 
 ```markdown
 ---
@@ -46,13 +46,13 @@ draft: false
 
 | Field | Required | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `title` | Yes | `string` | Displayed as the `54px` article title and on post cards. |
+| `title` | Yes | `string` | Displayed as the `54px` article title and on blog cards. |
 | `description` | Yes | `string` | Concise 1-2 sentence summary shown on cards, below the title, and in SEO/RSS metadata. |
-| `date` | Yes | `YYYY-MM-DD` | Publication date used to sort posts (newest first). |
+| `date` | Yes | `YYYY-MM-DD` | Publication date used to sort articles (newest first). |
 | `updatedDate` | No | `YYYY-MM-DD` | Optional last-updated date shown in the article metadata bar. |
-| `tags` | No | `string[]` | Lowercase keywords used by the `/posts` search & tag filter bar and displayed inside the post header. |
+| `tags` | No | `string[]` | Lowercase keywords used by the `/blog` search & tag filter bar and displayed inside the article header. |
 | `math` | No | `boolean` | Set to `true` when using LaTeX equations (defaults to `false`). |
-| `draft` | No | `boolean` | Set to `true` to hide a work-in-progress post from production builds, listings, and RSS (defaults to `false`). |
+| `draft` | No | `boolean` | Set to `true` to hide a work-in-progress article from production builds, listings, and RSS (defaults to `false`). |
 
 ---
 
@@ -61,9 +61,9 @@ draft: false
 ### Headings, Numbering & Table of Contents
 
 - Do **not** use `# H1` inside the Markdown body (`title` in frontmatter already renders the `54px` `<h1>`, and `description` renders as an italic subtitle).
-- Use `##` (`32px`, vermilion accent) for main sections and `###` (`22px`, blue accent) for subsections.
+- Use `##` (`32px`) for main sections and `###` (`22px`) for subsections (both styled in the site's blue accent `#1a5fb4` / `#6aa8ff`).
 - Section numbers (`1.`, `1.1`, `1.2`, `2.`, ...) are generated **automatically** in both the article body and the collapsible left **Table of Contents** (bold level-1 headings, non-bold level-2 subheadings, underlined when selected/active).
-- End every post with a `## References` section (automatically kept unnumbered and formatted as a clean academic bibliography).
+- End every article with a `## References` section (automatically kept unnumbered and formatted as a clean academic bibliography).
 
 ### Math Equations (KaTeX)
 
@@ -90,11 +90,11 @@ def maxsim(q_embs, d_embs):
 
 ### Images & Diagrams
 
-1. Place image files inside `public/images/posts/` (for example, `public/images/posts/colbert-diagram.png`).
+1. Place image files inside `public/images/blog/` (for example, `public/images/blog/colbert-diagram.png`).
 2. Reference them using an absolute path from `public/`:
 
 ```markdown
-![ColBERT MaxSim architecture](/images/posts/colbert-diagram.png)
+![ColBERT MaxSim architecture](/images/blog/colbert-diagram.png)
 ```
 
 ### Blockquotes & Tables
@@ -112,9 +112,9 @@ npm run dev
 ```
 
 Open `http://localhost:4321` in your browser and check:
-- Your new post appears at the top of **Home** (`Latest posts`) and **Posts**.
-- Searching by keywords or clicking your new tags on `/posts` finds the article.
-- On the article page (`/posts/<your-slug>`), verify the left Table of Contents, math equations, code blocks, and both light and dark modes.
+- Your new article appears at the top of **Home** (`Latest from the blog`) and **Blog** (`/blog`).
+- Searching by keywords or clicking your new tags on `/blog` finds the article.
+- On the article page (`/blog/<your-slug>`), verify the left Table of Contents, math equations, code blocks, and both light and dark modes.
 
 ---
 
@@ -129,8 +129,8 @@ npm run build
 This validates your frontmatter schema, TypeScript types, and static output (`dist/`). Once it succeeds with `0 errors`, commit and push to `main`:
 
 ```bash
-git add src/content/posts/late-interaction-retrieval.md
-git commit -m "Add post: Late Interaction Retrieval Explained"
+git add src/content/blog/late-interaction-retrieval.md
+git commit -m "Add blog article: Late Interaction Retrieval Explained"
 git push origin main
 ```
 
@@ -141,4 +141,4 @@ GitHub Actions (`.github/workflows/deploy.yml`) will automatically build and pub
 ## Quick Reference: Adding Other Content
 
 - **Add a Thought**: Create a `.md` file in `src/content/thoughts/` with `title`, `date`, and optional `url` (for external links).
-- **Add a Project or Real Project Image**: Edit `OPEN_SOURCE_PROJECTS` or `INDUSTRY_PROJECTS` in `src/data/projects.ts`. To replace the unified typographic cover with a real screenshot or diagram, drop a `16:10` image (`.png`, `.webp`, or `.jpg`) into `public/images/projects/` and set `image: '/images/projects/your-image.png'`.
+- **Update Research / Selected Publications**: Edit `PUBLICATION_MOCKS` in `src/data/publications.ts`.
