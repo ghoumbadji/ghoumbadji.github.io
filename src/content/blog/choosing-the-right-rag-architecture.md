@@ -6,74 +6,76 @@ tags: ["rag", "search", "generative-ai"]
 math: true
 ---
 
-Almost every team building with LLMs eventually ends up in the same architectural debate: *"Should we stick with standard vector RAG, switch to hybrid search, add an agentic retrieval loop, or build a full GraphRAG pipeline?"*
+Almost every team building with LLMs eventually runs into the same architectural debate: *"Should we stick with standard vector RAG, switch to hybrid search, add an agentic retrieval loop, or build a full GraphRAG pipeline?"*
 
-The mistake is treating these architectures as a maturity ladder where more complex automatically means better. In reality, each architecture solves a specific failure mode. Adopting GraphRAG for simple support tickets wastes indexing cost and adds latency, while keeping naive chunk-and-embed for a 500,000-line legacy codebase produces confident hallucinations.
+It is tempting to treat these options as a maturity ladder where more complexity automatically yields better answers. In practice, each architecture addresses a different failure mode. Adopting GraphRAG for simple support tickets adds indexing cost and latency for little gain, whereas relying on naive chunk-and-embed over a large legacy codebase often leads to confident hallucinations.
 
 ## Why Most RAG Failures Are Retrieval Failures
 
-Before touching prompts or swapping LLMs, inspect the retrieved chunks. In practice, the majority of bad RAG answers happen because the necessary evidence never entered the context window in the first place.
+Standard [Retrieval-Augmented Generation (RAG)](https://arxiv.org/abs/2005.11401) grounds an LLM's output in passages fetched from an external corpus. When answers go wrong, it is worth inspecting the retrieved chunks before rewriting prompts or swapping models: in most real systems, bad answers happen because the right evidence never made it into the context window.
 
 ### The Limits of Naive Chunk-and-Embed
 
-Naive RAG splits documents into fixed 500-token windows, embeds them with a single dense encoder, and grabs the top-5 neighbors. It breaks predictably on three cases:
+Naive RAG splits documents into fixed-size windows (often around 500 tokens), encodes each chunk with a single dense embedding model, and retrieves the top-$k$ nearest neighbors. This approach breaks down predictably in three situations:
 
-1. **Exact identifiers**: Error codes (`ERR_AUTH_4012`), COBOL copybook names, or product SKUs often map poorly in dense vector space.
-2. **Broken context boundaries**: Splitting a policy table or a function definition mid-way strips away the condition or header that gives the chunk its meaning.
-3. **Top-k crowding**: When three near-duplicate chunks occupy slots 1, 2, and 3, the single piece of complementary evidence gets pushed out at rank 8.
+1. **Exact identifiers**: Error codes (`ERR_AUTH_4012`), legacy module names, or product SKUs often map poorly in dense semantic space.
+2. **Broken context boundaries**: Cutting a policy table or a function definition in half strips away the header or condition that gives the passage its meaning.
+3. **Redundant top results**: When three near-duplicate chunks occupy the top ranks, a single complementary passage needed to answer the question gets pushed out of the context window.
 
 ### Hybrid Retrieval and Cross-Encoder Reranking
 
-For 70% to 80% of document QA systems, the single highest-ROI upgrade is **Hybrid Search + Reranking**. You retrieve candidates in parallel with BM25 (exact lexical precision) and dense vectors (semantic recall), fuse both lists with [Reciprocal Rank Fusion (RRF)](https://dl.acm.org/doi/10.1145/1571941.1572114), and rescore the top 30 to 50 passages with a cross-encoder reranker:
+For most document question-answering systems, the highest-return upgrade is **Hybrid Search + Reranking**. You query two complementary retrievers in parallel, BM25 for exact lexical matching and dense vectors for semantic similarity, merge both ranked lists with [Reciprocal Rank Fusion (RRF)](https://doi.org/10.1145/1571941.1572114), and rescore the top 30 to 50 candidates with a cross-encoder reranker:
 
 $$
 \text{RRF}(d) = \sum_{r \in \{\text{BM25}, \text{Dense}\}} \frac{1}{k + \text{rank}_r(d)}, \qquad k = 60
 $$
 
-Adding RRF plus a lightweight reranker routinely yields +8% to +15% improvement in Recall@5 and MRR over dense-only RAG while keeping median retrieval latency well under 250 ms.
+Because RRF relies only on rank positions rather than raw scores, it combines lexical and dense results cleanly without fragile score calibration. Paired with a lightweight reranker, this setup consistently improves top-$k$ precision and recall while keeping retrieval latency low.
 
 ## When Structure Matters: GraphRAG and Agentic Loops
 
-Hybrid search excels when the answer lives inside one or two self-contained passages. It starts to struggle when answering a question requires **following explicit relationships** or **synthesizing across the whole corpus**.
+Hybrid search works well when the answer lives inside one or two self-contained passages. It starts to fall short when answering a question requires **following explicit links across documents** or **synthesizing themes across an entire corpus**.
 
 ### Global Sensemaking and Multi-Hop Dependencies
 
-Consider two concrete examples where flat chunk retrieval fails:
+Two concrete scenarios illustrate where flat chunk retrieval hits a wall:
 
-- **Legacy code documentation**: Understanding what happens when a COBOL program modifies a shared billing file requires tracing `CALL` statements, `COPY` book inclusions, and downstream batch jobs across dozens of files. Two files that depend on each other may share almost no semantic vocabulary. Storing AST-extracted entities and call edges in **Neo4j** lets you traverse exact 2-hop or 3-hop neighborhoods reliably.
-- **Corpus-wide synthesis**: Asking *"What are the recurring compliance risks across 4,000 audit reports?"* cannot be answered by fetching 5 chunks. Microsoft's [GraphRAG](https://arxiv.org/abs/2404.16130) addresses this by clustering entity graphs into hierarchical communities (via Leiden) and pre-summarizing communities for global map-reduce answering.
+- **Legacy code documentation**: Understanding what happens when a COBOL program updates a shared billing file requires tracing `CALL` statements, included copybooks, and downstream batch jobs across dozens of files. Two files that depend on each other may share almost no vocabulary. Parsing source code into an explicit dependency graph of modules and call relationships in a graph database such as **Neo4j** makes multi-hop traversal deterministic and inspectable.
+- **Corpus-wide synthesis**: Asking *"What are the recurring compliance risks across 4,000 audit reports?"* cannot be answered by fetching five isolated passages. Microsoft Research's [GraphRAG](https://arxiv.org/abs/2404.16130) tackles this by grouping related entities into hierarchical communities and pre-summarizing each community so global questions can be answered by aggregating community-level summaries.
 
 ### Agentic Retrieval and Self-Verification
 
-In **Agentic RAG** (related to ideas in [Self-RAG](https://arxiv.org/abs/2310.11511) and [ReAct](https://arxiv.org/abs/2210.03629)), the LLM is no longer a passive reader at the end of a fixed pipeline. It can rewrite ambiguous queries, choose between a SQL/graph tool and a text search tool, inspect whether the retrieved evidence is sufficient, and trigger a follow-up query if a piece is missing.
+In **Agentic RAG** (building on ideas from [ReAct](https://arxiv.org/abs/2210.03629) and [Self-RAG](https://arxiv.org/abs/2310.11511)), the LLM is no longer a passive reader at the end of a fixed retrieval pipeline. It can rewrite ambiguous queries, choose between structured tools (such as SQL or graph queries) and text search, check whether the retrieved evidence actually answers the question, and run a follow-up query when a piece is missing.
 
-The catch is variance and cost. Every extra agent step multiplies latency and token usage, so agentic loops pay off most when queries are genuinely multi-step and you cap recursion depth strictly.
+The main tradeoff is predictability and cost. Every extra retrieval step adds latency and token overhead, so agentic loops are best reserved for genuinely multi-step questions, with a strict cap on the number of tool calls.
 
 ## A Practical Decision Matrix
 
-When starting a new system, map your dominant query patterns before writing infrastructure code:
+Before building infrastructure, map your dominant query patterns to the simplest architecture that handles them cleanly:
 
 | Architecture | Best Fit | Main Strength | Main Cost |
 | :--- | :--- | :--- | :--- |
-| **Hybrid + Rerank** | Docs, policies, internal wikis | High precision + recall, low latency | Misses multi-hop structural links |
-| **Agentic RAG** | Complex analytical or multi-tool queries | Adaptive query decomposition & verification | Higher latency (2x-5x) and trajectory variance |
-| **GraphRAG** | Codebases, supply chains, entity-heavy corpora | Explicit multi-hop traversal & global summaries | Heavy upfront extraction, schema upkeep |
+| **Hybrid + Rerank** | Docs, policies, internal wikis | Strong precision and recall, low latency | Misses explicit multi-hop relationships |
+| **Agentic RAG** | Analytical or multi-tool questions | Adaptive query rewriting and self-checking | Higher latency, token cost, and run-to-run variance |
+| **GraphRAG** | Codebases, entity-heavy corpora, global synthesis | Deterministic traversal and corpus-wide summaries | Upfront extraction complexity and schema upkeep |
 
 ### Matching Query Patterns to Architectures
 
-A pragmatic default path is **Hybrid + Rerank first**, instrumented with real user queries. Only introduce an agentic router once you see recurring multi-step queries that cannot be solved in one pass, and only invest in a knowledge graph when your domain has **explicit, high-value relationships** (dependencies, ownership, citations, transactions) that you can extract reliably.
+A reliable default path is to start with **Hybrid + Rerank** and log real user queries and failures. Introduce an agentic loop only when you see recurring multi-step queries that single-pass retrieval cannot resolve, and invest in a knowledge graph only when your domain has **explicit, high-value relationships** (such as code dependencies, ownership chains, or citations) that you can extract reliably.
 
 ### Evaluating RAG Without Flying Blind
 
-Whatever architecture you pick, decouple retrieval metrics from generation metrics from day one:
+Whichever architecture you choose, separate retrieval quality from generation quality early on:
 
-- **Retrieval layer**: Track `Recall@k`, `MRR`, and `NDCG@k` on a curated golden set of 50 to 150 real queries.
-- **Generation layer**: Use structured **LLM-as-a-Judge** rubrics (inspired by [RAGAS](https://arxiv.org/abs/2309.15217) and [MT-Bench](https://arxiv.org/abs/2306.05685)) measuring **faithfulness** (is every claim grounded in retrieved context?), **completeness** (did it cover the key points?), and **format adherence** (does it respect the required schema?). Calibrate the judge periodically against human ratings so you catch drift early.
+- **Retrieval layer**: Track `Recall@k` (was the right evidence retrieved?), `MRR` (how high did the first relevant result rank?), and `NDCG@k` (how well ordered are the top results?) on a curated set of real queries.
+- **Generation layer**: Use structured **LLM-as-a-Judge** rubrics (building on [RAGAS](https://arxiv.org/abs/2309.15217) and [MT-Bench](https://arxiv.org/abs/2306.05685)) to score **faithfulness** (is every claim supported by retrieved evidence?), **completeness** (did it cover the key facts?), and **format adherence**. Periodically calibrate automated judge scores against human review to catch subtle drift.
 
 ## References
 
-1. Patrick Lewis et al. (2020). *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS 2020. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401)
-2. Darren Edge et al. (2024). *From Local to Global: A Graph RAG Approach to Query-Focused Summarization*. Microsoft Research. [arXiv:2404.16130](https://arxiv.org/abs/2404.16130)
-3. Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi (2023). *Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection*. ICLR 2024. [arXiv:2310.11511](https://arxiv.org/abs/2310.11511)
-4. Shahul Es, Jithin James, Luis Espinosa-Anke, and Steven Schockaert (2023). *RAGAS: Automated Evaluation of Retrieval Augmented Generation*. EACL 2024. [arXiv:2309.15217](https://arxiv.org/abs/2309.15217)
-5. Gordon V. Cormack, Charles L. A. Clarke, and Stefan Buettcher (2009). *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods*. SIGIR 2009. [ACM DL](https://dl.acm.org/doi/10.1145/1571941.1572114)
+1. Gordon V. Cormack, Charles L. A. Clarke, and Stefan Büttcher (2009). *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods*. SIGIR 2009. [DOI:10.1145/1571941.1572114](https://doi.org/10.1145/1571941.1572114)
+2. Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, et al. (2020). *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS 2020. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401)
+3. Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR 2023. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629)
+4. Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*. NeurIPS 2023. [arXiv:2306.05685](https://arxiv.org/abs/2306.05685)
+5. Shahul Es, Jithin James, Luis Espinosa-Anke, and Steven Schockaert (2024). *RAGAS: Automated Evaluation of Retrieval Augmented Generation*. EACL 2024. [arXiv:2309.15217](https://arxiv.org/abs/2309.15217)
+6. Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi (2024). *Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection*. ICLR 2024. [arXiv:2310.11511](https://arxiv.org/abs/2310.11511)
+7. Darren Edge, Ha Trinh, Newman Cheng, Joshua Bradley, Alex Chao, et al. (2024). *From Local to Global: A Graph RAG Approach to Query-Focused Summarization*. Microsoft Research. [arXiv:2404.16130](https://arxiv.org/abs/2404.16130)

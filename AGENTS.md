@@ -1,0 +1,54 @@
+# georges.houmbadji Blog Guidelines
+
+## Environment & Build Verification
+- **Active repository**: `~/.gemini/antigravity/scratch/georges-houmbadji-blog` (do not run Git commands in duplicate copies outside this directory).
+- **Node version**: Default shell `node` (`v18.19.1`) is unsupported by Astro 5. Always prepend Node 20 before running Astro commands:
+  `export PATH="/home/hgeorges/.nvm/versions/node/v20.19.6/bin:$PATH"`
+- **Mandatory check**: Run `npm run build` (`astro check && astro build`) and verify `0 errors`, `0 warnings`, and zero em dashes (`—`) in `dist/` before finishing any edit.
+- **GitHub Pages CI**: Keep `.github/workflows/deploy.yml` on Node 24-native actions (`actions/checkout@v7`, `withastro/action@v6`, `actions/deploy-pages@v5`).
+
+## Design & Typography Invariants
+- **Palette (scientific blue & cool gray, zero orange)**:
+  - Light: `--bg: #ffffff`, `--surface-subtle: #f6f7f9`, `--text-primary: #222222`, `--text-muted: #666666`, `--border: #eaeaea`, `--accent: #1a5fb4` (`--accent-hover: #144b90`).
+  - Dark: `--bg: #161616`, `--surface-subtle: #1f1f1f`, `--text-primary: #e6e6e6`, `--text-muted: #999999`, `--border: #2a2a2a`, `--accent: #6aa8ff`.
+- **Single font family**: Use the native system sans-serif stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`) for all UI, navigation, metadata, and tags. Reserve monospace strictly for `<code>`, `<pre>`, and `<kbd>`.
+- **Unified `1120px` width**: `Header.astro`, `Footer.astro`, and `BaseLayout.astro` must all stay locked to `max-w-[1120px]` so the navbar never resizes across routes and all content aligns flush with `gh.`.
+- **Uniform archive headings**: Top-level pages (`Blog`, `Research`, `Talks`, `Thoughts`) use `PageHeader.astro` (`32px`, `font-medium`).
+
+## Information Architecture & Component Contracts
+- **Navigation**: Minimal monogram `gh.` (blue dot `.`) in top-left, nav items `About` (`/`), `Blog` (`/blog`), `Research` (`/research`), `Talks` (`/talks`), `Thoughts` (`/thoughts`). Keep header clean with no social icon SVGs.
+- **Home (`/`)**: Two-column desktop layout (`minmax(0, 1fr) 260px`) with `About me` (rounded-square portrait, bold full name `<h1>`, role, and vertical icon links for Onepoint, Paris, GitHub, and LinkedIn placed alongside the 3-paragraph bio), sticky right `News` sidebar (`src/data/news.ts`), and `Latest from the blog` (3 most recent `BlogCard` items without tags displayed on cards).
+- **Blog (`/blog`, `src/content/blog/`)**:
+  - Archive: top keyword + tag filter bar using `BlogCard.astro` and `getPublishedBlogEntries()`.
+  - Article (`BlogLayout.astro`): `54px` title, `19px` italic subtitle, `32px` numbered H2 (`1.`, `2.`) and `22px` numbered H3 (`1.1`, `1.2`) both colored with `var(--accent)`, `16px` body, collapsible `13px` all-dark left `Table of Contents` (bold L1, normal L2, underlined when active), and unnumbered `## References`.
+- **Research (`/research`, `src/data/publications.ts`) & Talks (`/talks`, `src/data/talks.ts`)**: Share `PlaceholderSection.astro` with transparent `Coming soon` placeholders until real papers, preprints, or talks are published.
+- **Thoughts (`/thoughts`, `src/content/thoughts/`)**: Grouped by year with underlined clickable links only and zero tags.
+- **Shared utilities**: Use `src/utils/content.ts` (`getPublishedBlogEntries`, `getPublishedThoughts`, `getAdjacentEntries`), `src/utils/readingTime.ts` (150 WPM default for blog, 200 WPM for thoughts), `src/components/ArrowIcon.astro`, `src/components/BackLink.astro`, `src/components/EntryPager.astro`, `src/components/PageHeader.astro`, and `src/components/PlaceholderSection.astro` instead of duplicating logic across pages.
+
+
+## Git & Commit Conventions
+- **Format**: Follow Conventional Commits: `<type>(<scope>): <subject>` (scope is optional when a change spans the whole site).
+- **Allowed types**:
+  - `feat`: new page, section, or user-facing feature.
+  - `fix`: bug fix, layout regression, broken link, or factual/citation correction.
+  - `content`: adding, editing, or removing blog articles, thoughts, news, publications, or talks.
+  - `style`: visual or CSS-only refinements (colors, spacing, typography) with no behavior change.
+  - `refactor`: code cleanup, deduplication, or restructuring without changing user-facing behavior.
+  - `docs`: documentation updates (`README.md`, `Add_a_blog_post.md`, `deploy.md`, `AGENTS.md`, skills).
+  - `ci` / `chore`: GitHub Actions workflows, dependencies, `.gitignore`, or tooling configuration.
+- **Recommended scopes**: `home`, `blog`, `research`, `talks`, `thoughts`, `news`, `nav`, `ui`, `deps`.
+- **Subject rules**:
+  - Write in English using the imperative present tense (`add`, `fix`, `update`, `remove`, not `added` or `updating`).
+  - Start the subject in lowercase after `: `, keep it under 72 characters, and do not end with a period.
+  - When needed, add a blank line followed by a short body explaining *why* the change was made (not a file-by-file list).
+- **Commit hygiene & safety**:
+  - Prefer small, atomic commits (for example, keep a new blog article separate from a layout refactor).
+  - Run `npm run build` (`astro check && astro build`) before committing to ensure `dist/` builds cleanly with `0 errors` and `0 warnings`.
+  - Never commit generated or local-only files (`dist/`, `.astro/`, `node_modules/`, `__pycache__/`).
+  - Never run `git push`, `git reset --hard`, or `--force` unless explicitly instructed by the user.
+- **Examples**:
+  - `content(blog): add multi-vector search overview article`
+  - `feat(talks): add Talks page and navigation tab`
+  - `fix(home): prevent role subtitle from wrapping under portrait`
+  - `refactor(ui): extract shared BackLink and ArrowIcon components`
+  - `docs: update README and blog publishing guide`

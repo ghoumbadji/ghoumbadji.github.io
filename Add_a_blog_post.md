@@ -1,6 +1,6 @@
 # How to Add a New Blog Article
 
-Adding a new article to the blog takes only a few minutes. Everything (the article page, collapsible left Table of Contents, reading time, homepage listing, `/blog` search index, tag filters, sitemap, and RSS feed) updates automatically from a single Markdown file.
+Adding a new article to the blog takes only a few minutes. Everything (the article page, collapsible left Table of Contents, reading time at 150 WPM, homepage listing, `/blog` search index, tag filters, sitemap, and RSS feed) updates automatically from a single Markdown file.
 
 ---
 
@@ -130,7 +130,7 @@ This validates your frontmatter schema, TypeScript types, and static output (`di
 
 ```bash
 git add src/content/blog/late-interaction-retrieval.md
-git commit -m "Add blog article: Late Interaction Retrieval Explained"
+git commit -m "content(blog): add late interaction retrieval overview"
 git push origin main
 ```
 
@@ -140,5 +140,7 @@ GitHub Actions (`.github/workflows/deploy.yml`) will automatically build and pub
 
 ## Quick Reference: Adding Other Content
 
-- **Add a Thought**: Create a `.md` file in `src/content/thoughts/` with `title`, `date`, and optional `url` (for external links).
+- **Add a Thought**: Create a `.md` file in `src/content/thoughts/` with `title`, `date`, and optional `url` (for external links). Reading time is estimated at 200 WPM.
+- **Update News**: Edit `NEWS_ITEMS` in `src/data/news.ts`.
 - **Update Research / Selected Publications**: Edit `PUBLICATION_MOCKS` in `src/data/publications.ts`.
+- **Update Talks**: Edit `TALK_MOCKS` in `src/data/talks.ts`.

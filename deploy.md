@@ -13,7 +13,7 @@ This guide walks through every step from creating the GitHub repository to deplo
 Verify locally that everything builds cleanly before pushing:
 
 ```bash
-cd ~/georges-houmbadji-blog
+cd ~/.gemini/antigravity/scratch/georges-houmbadji-blog
 node -v        # should be >= 20.x
 npm run build  # runs astro check && astro build
 ```
@@ -32,16 +32,16 @@ npm run build  # runs astro check && astro build
 
 ## Step 2: Initialize Git and Push Your Code
 
-From inside your blog folder (`~/georges-houmbadji-blog`), run:
+From inside your blog folder (`~/.gemini/antigravity/scratch/georges-houmbadji-blog`), run:
 
 ```bash
-cd ~/georges-houmbadji-blog
+cd ~/.gemini/antigravity/scratch/georges-houmbadji-blog
 
 git init
 git branch -M main
-git add .
-git status   # verify node_modules/, dist/, .agent/, planning.md are ignored
-git commit -m "Initial commit: personal blog for ghoumbadji.github.io"
+git add -A
+git status   # verify node_modules/, dist/, .astro/ are ignored
+git commit -m "chore: initial commit for ghoumbadji.github.io"
 ```
 
 Connect the remote and push to `main`:
@@ -80,8 +80,8 @@ Connect the remote and push to `main`:
 
 ### Post-Launch Quick Verification Checklist
 
-- [ ] Homepage loads with `Source Sans Pro` typography and the interactive figure.
-- [ ] Navigation works across **About me**, **Posts**, **Projects**, and **Thoughts**.
+- [ ] Homepage loads cleanly with the rounded-square portrait, `About me`, sticky right **News** sidebar, and latest blog articles.
+- [ ] Navigation works across **About**, **Blog**, **Research**, **Talks**, and **Thoughts**.
 - [ ] Article pages render KaTeX math, code copy buttons, and the collapsible left **Table of Contents**.
 - [ ] RSS feed is live at `https://ghoumbadji.github.io/rss.xml`.
 - [ ] Sitemap is live at `https://ghoumbadji.github.io/sitemap-index.xml`.
@@ -91,13 +91,13 @@ Connect the remote and push to `main`:
 
 ## Step 5: Everyday Update Workflow
 
-Whenever you publish a new post (see `Add_a_blog_post.md`), add a thought, or update your projects:
+Whenever you publish a new article (see `Add_a_blog_post.md`), add a thought, or update `News` / `Research` / `Talks`:
 
 ```bash
-cd ~/georges-houmbadji-blog
+cd ~/.gemini/antigravity/scratch/georges-houmbadji-blog
 npm run build
-git add .
-git commit -m "Add post: <your title>"
+git add -A
+git commit -m "content(blog): add <your title>"
 git push origin main
 ```
 

@@ -1,17 +1,18 @@
-# georges.houmbadji (`github.io`)
+# Georges Houmbadji (`ghoumbadji.github.io`)
 
 A minimalist, static personal website, technical blog, and research archive for **Georges Houmbadji**, built with **Astro**, **TypeScript**, **Tailwind CSS**, and **Markdown/MDX**, deployed to **GitHub Pages** (`https://ghoumbadji.github.io/`).
 
 ## Features
 
 - **Minimalist Research Aesthetic**: White background (`#ffffff`), cool gray hierarchy (`#222222`, `#666666`, `#f6f7f9`, `#eaeaea`), scientific blue accent (`#1a5fb4`), single native system sans-serif typography (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`), and light/dark mode toggle.
-- **Home (`/`)**: Profile header with portrait photo, bio (`About me`), plain-text GitHub & LinkedIn links, a sticky right **News** sidebar, and the 3 latest blog articles.
+- **About / Home (`/`)**: Rounded-square portrait, vertical icon links (Onepoint, Paris, GitHub, LinkedIn), concise `About me` bio, sticky right **News** sidebar, and the 3 latest blog articles.
 - **Blog (`/blog`)**:
   - Instant client-side **search bar** supporting combined **keyword + tag filtering** (with `/` shortcut and shareable `?q=...&tag=...` URLs).
-  - Unified Lil'Log-style blog cards with reading time estimates.
+  - Unified Lil'Log-style blog cards with reading time estimates (150 WPM for technical articles).
   - Native **LaTeX math** rendering via KaTeX, **Shiki** syntax highlighting with copy buttons, collapsible sticky left **Table of Contents** with reading progress, and RSS feed (`/rss.xml`).
 - **Research (`/research`)**: Dedicated page for selected publications, preprints, and technical reports.
-- **Thoughts (`/thoughts`)**: Clickable underlined personal reflections grouped by year, opening dedicated pages (`/thoughts/[slug]`) or optional external links.
+- **Talks (`/talks`)**: Dedicated page for technical talks, seminars, and presentations.
+- **Thoughts (`/thoughts`)**: Clickable underlined personal reflections grouped by year (200 WPM reading time), opening dedicated pages (`/thoughts/[slug]`) or optional external links.
 - **Automated Deployment**: GitHub Actions workflow (`.github/workflows/deploy.yml`) targeting GitHub Pages.
 
 ---
@@ -65,18 +66,22 @@ A minimalist, static personal website, technical blog, and research archive for 
 │   └── .nojekyll                  # Disables legacy Jekyll processing
 ├── src/
 │   ├── components/
+│   │   ├── ArrowIcon.astro        # Crisp SVG directional arrow icons
+│   │   ├── BackLink.astro         # Shared back-navigation link
 │   │   ├── BlogCard.astro         # Unified blog article card
 │   │   ├── EntryPager.astro       # Shared Previous / Next navigation
 │   │   ├── Footer.astro           # Site footer
 │   │   ├── Header.astro           # Navigation bar & theme toggle
-│   │   └── PageHeader.astro       # Unified 32px archive page header
+│   │   ├── PageHeader.astro       # Unified 32px archive page header
+│   │   └── PlaceholderSection.astro # Shared Coming Soon section (Research & Talks)
 │   ├── content/
 │   │   ├── blog/                  # Blog articles (.md / .mdx)
 │   │   └── thoughts/              # Personal thoughts (.md / .mdx)
 │   ├── data/
 │   │   ├── news.ts                # Homepage News / Highlights entries
 │   │   ├── publications.ts        # Selected publications entries
-│   │   └── site.ts                # Site metadata, nav items & social URLs
+│   │   ├── site.ts                # Site metadata, nav items & social URLs
+│   │   └── talks.ts               # Selected talks entries
 │   ├── layouts/
 │   │   ├── BaseLayout.astro       # Global shell, theme toggle & metadata
 │   │   └── BlogLayout.astro       # Article layout (left TOC, KaTeX, code copy)
@@ -86,6 +91,7 @@ A minimalist, static personal website, technical blog, and research archive for 
 │   │   │   ├── index.astro        # Blog archive with keyword & tag search
 │   │   │   └── [slug].astro       # Individual blog article route
 │   │   ├── research.astro         # Research / Selected Publications page
+│   │   ├── talks.astro            # Talks / Selected Talks page
 │   │   ├── thoughts/
 │   │   │   ├── index.astro        # Thoughts archive grouped by year
 │   │   │   └── [slug].astro       # Individual thought route
@@ -99,6 +105,7 @@ A minimalist, static personal website, technical blog, and research archive for 
 │   │   └── url.ts                 # Base path & date formatting helpers
 │   └── content.config.ts          # Zod schemas for blog & thoughts
 ├── Add_a_blog_post.md             # Guide for publishing new blog articles
+├── AGENTS.md                      # Repository guidelines & commit conventions
 ├── deploy.md                      # Step-by-step GitHub Pages deployment guide
 ├── astro.config.mjs               # Astro, KaTeX, Shiki, and site URL config
 └── package.json
@@ -112,5 +119,6 @@ A minimalist, static personal website, technical blog, and research archive for 
 - **Add a thought**: Drop a `.md` file (`title`, `date`, optional `url` or `draft`) into `src/content/thoughts/`.
 - **Update News**: Edit `src/data/news.ts`.
 - **Update publications**: Edit `src/data/publications.ts`.
+- **Update talks**: Edit `src/data/talks.ts`.
 - **Update profile & links**: Edit `src/pages/index.astro` and `src/data/site.ts`.
 - **Deploy**: Follow [deploy.md](./deploy.md). Every push to `main` builds and deploys automatically via `.github/workflows/deploy.yml`.

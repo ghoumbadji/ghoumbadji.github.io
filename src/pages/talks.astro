@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PlaceholderSection from '../components/PlaceholderSection.astro';
+import { TALK_MOCKS } from '../data/talks';
+
+const items = TALK_MOCKS.map((talk) => ({
+  title: talk.title,
+  metaPrimary: talk.event,
+  metaSecondary: talk.location,
+  status: talk.status,
+}));
+---
+
+<BaseLayout
+  title="Talks"
+  description="Technical talks, seminars, and presentations by Georges Houmbadji."
+>
+  <PageHeader
+    title="Talks"
+    description="Technical talks, seminars, and presentations."
+  />
+
+  <PlaceholderSection
+    id="talks"
+    heading="Selected Talks"
+    notice="No public talks listed yet. This section is a placeholder layout for upcoming presentations, slides, and recordings."
+    items={items}
+  />
+</BaseLayout>

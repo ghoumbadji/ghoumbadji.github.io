@@ -2,6 +2,8 @@
 import type { MarkdownHeading } from 'astro';
 import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
+import ArrowIcon from '../components/ArrowIcon.astro';
+import BackLink from '../components/BackLink.astro';
 import EntryPager from '../components/EntryPager.astro';
 import { SITE } from '../data/site';
 import type { AdjacentEntry } from '../utils/content';
@@ -198,9 +200,13 @@ const hasToc = tocGroups.length > 0;
             <button
               id="back-to-top-btn"
               type="button"
-              class="cursor-pointer text-[12px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+              class="group inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
             >
-              &uarr; Back to top
+              <ArrowIcon
+                direction="up"
+                class="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5"
+              />
+              <span>Back to top</span>
             </button>
           </div>
         </aside>
@@ -208,15 +214,7 @@ const hasToc = tocGroups.length > 0;
     }
 
     <article class="min-w-0">
-      <div class="mb-8">
-        <a
-          href={withBase('/blog')}
-          class="inline-flex items-center gap-1.5 text-[15px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
-        >
-          <span aria-hidden="true">&larr;</span>
-          <span>All blog articles</span>
-        </a>
-      </div>
+      <BackLink href="/blog" label="All blog articles" />
 
       <header class="mb-10">
         <h1 class="text-[36px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[44px] lg:text-[54px] lg:leading-[1.08]">

@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { getPublishedThoughts } from '../../utils/content';
+import { getReadingTime } from '../../utils/readingTime';
 import { formatDate, withBase } from '../../utils/url';
 
 const thoughts = await getPublishedThoughts();
@@ -13,43 +15,60 @@ const years = Array.from(new Set(thoughts.map((t) => t.data.date.getUTCFullYear(
 
 <BaseLayout
   title="Thoughts"
-  description="Short personal notes, reading reflections, and informal musings by Georges Houmbadji."
+  description="Short personal notes, reading takeaways, and reflections by Georges Houmbadji."
 >
   <PageHeader
     title="Thoughts"
-    description="Shorter personal notes, reading takeaways, and reflections that do not require a full blog post."
+    description="Short personal notes, reading takeaways, and reflections."
   />
 
-  <div class="space-y-11">
+  <div class="space-y-12">
     {
       years.map((year) => {
         const items = thoughts.filter((t) => t.data.date.getUTCFullYear() === year);
         return (
           <section>
-            <h2 class="tabular-date mb-4 text-xs font-semibold tracking-wider text-[var(--accent)]">
+            <h2 class="tabular-date mb-3 border-b-2 border-[var(--accent)] pb-2 text-[1.25rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
               {year}
             </h2>
-            <ul class="space-y-3.5 border-t border-[var(--border)] pt-4">
+
+            <ul class="divide-y divide-[var(--border)]">
               {items.map((entry) => {
                 const isExternal = Boolean(entry.data.url);
                 const href = entry.data.url ?? withBase(`/thoughts/${entry.id}`);
+                const readingTime = isExternal ? null : getReadingTime(entry.body, 200);
                 return (
-                  <li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                  <li>
                     <a
                       href={href}
                       target={isExternal ? '_blank' : undefined}
                       rel={isExternal ? 'noopener noreferrer' : undefined}
-                      class="text-[1.03rem] font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] decoration-[1.5px] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+                      class="group -mx-3 flex flex-col gap-1 rounded-lg px-3 py-3.5 transition-colors duration-150 hover:bg-[var(--surface-subtle)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                     >
-                      {entry.data.title}
-                      {isExternal && <span class="ml-1 text-xs no-underline">&#8599;</span>}
+                      <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-6">
+                        <time
+                          datetime={entry.data.date.toISOString()}
+                          class="tabular-date w-[68px] shrink-0 text-[13px] font-medium text-[var(--text-muted)]"
+                        >
+                          {formatDate(entry.data.date, 'monthDay')}
+                        </time>
+                        <span class="text-[1.03rem] font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] decoration-[1.5px] underline-offset-4 transition-colors duration-150 group-hover:text-[var(--accent)] group-hover:decoration-[var(--accent)]">
+                          {entry.data.title}
+                          {isExternal && (
+                            <ArrowIcon
+                              direction="up-right"
+                              class="ml-1 inline-block h-3.5 w-3.5 align-[-0.1em]"
+                            />
+                          )}
+                        </span>
+                      </div>
+
+                      {readingTime && (
+                        <span class="tabular-date shrink-0 text-[12.5px] text-[var(--text-muted)]">
+                          {readingTime} min read
+                        </span>
+                      )}
                     </a>
-                    <time
-                      datetime={entry.data.date.toISOString()}
-                      class="tabular-date shrink-0 text-xs text-[var(--text-muted)]"
-                    >
-                      {formatDate(entry.data.date, 'short')}
-                    </time>
                   </li>
                 );
               })}

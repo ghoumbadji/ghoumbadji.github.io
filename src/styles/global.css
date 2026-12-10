@@ -193,12 +193,10 @@ html.dark .astro-code span {
   --tw-prose-td-borders: var(--border);
   max-width: none;
   font-size: 16px;
-  line-height: 1.75;
+  line-height: 1.76;
 }
 
 .article-prose {
-  font-size: 16px;
-  line-height: 1.76;
   counter-reset: section-h2;
 }
 

@@ -1,9 +1,11 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackLink from '../../components/BackLink.astro';
 import EntryPager from '../../components/EntryPager.astro';
 import { getAdjacentEntries, getPublishedThoughts } from '../../utils/content';
-import { formatDate, withBase } from '../../utils/url';
+import { getReadingTime } from '../../utils/readingTime';
+import { formatDate } from '../../utils/url';
 
 export async function getStaticPaths() {
   const thoughts = await getPublishedThoughts();
@@ -19,29 +21,26 @@ export async function getStaticPaths() {
 
 const { thought, prevThought, nextThought } = Astro.props;
 const { Content } = await render(thought);
+const readingTime = getReadingTime(thought.body, 200);
 ---
 
 <BaseLayout title={thought.data.title} description={thought.data.title}>
-  <article>
-    <div class="mb-8">
-      <a
-        href={withBase('/thoughts')}
-        class="inline-flex items-center gap-1.5 text-[15px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
-      >
-        <span aria-hidden="true">&larr;</span>
-        <span>All thoughts</span>
-      </a>
-    </div>
+  <article class="max-w-[720px]">
+    <BackLink href="/thoughts" label="All thoughts" />
 
     <header class="mb-8 border-b border-[var(--border)] pb-6">
-      <time
-        datetime={thought.data.date.toISOString()}
-        class="tabular-date text-xs font-medium text-[var(--accent)]"
-      >
-        {formatDate(thought.data.date, 'long')}
-      </time>
+      <div class="tabular-date flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--text-muted)]">
+        <time
+          datetime={thought.data.date.toISOString()}
+          class="font-medium text-[var(--accent)]"
+        >
+          {formatDate(thought.data.date, 'long')}
+        </time>
+        <span aria-hidden="true" class="text-[var(--border-strong)]">&middot;</span>
+        <span>{readingTime} min read</span>
+      </div>
 
-      <h1 class="mt-2 text-[2rem] font-semibold leading-[1.18] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[2.4rem]">
+      <h1 class="mt-2.5 text-[2rem] font-semibold leading-[1.18] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[2.35rem]">
         {thought.data.title}
       </h1>
     </header>

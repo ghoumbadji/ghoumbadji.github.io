@@ -1,0 +1,52 @@
+---
+interface Props {
+  direction: 'left' | 'right' | 'up' | 'up-right';
+  class?: string;
+}
+
+const { direction, class: className = 'h-3.5 w-3.5' } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class:list={['shrink-0', className]}
+>
+  {
+    direction === 'right' && (
+      <>
+        <path d="M3 8h10" />
+        <path d="M9 4l4 4-4 4" />
+      </>
+    )
+  }
+  {
+    direction === 'left' && (
+      <>
+        <path d="M13 8H3" />
+        <path d="M7 4L3 8l4 4" />
+      </>
+    )
+  }
+  {
+    direction === 'up' && (
+      <>
+        <path d="M8 13V3" />
+        <path d="M4 7l4-4 4 4" />
+      </>
+    )
+  }
+  {
+    direction === 'up-right' && (
+      <>
+        <path d="M4.5 11.5l7-7" />
+        <path d="M5.75 4.5h5.75v5.75" />
+      </>
+    )
+  }
+</svg>

@@ -10,8 +10,8 @@ export function stripMarkdown(content: string | undefined): string {
     .trim();
 }
 
-export function getReadingTime(content: string | undefined): number {
+export function getReadingTime(content: string | undefined, wordsPerMinute = 150): number {
   const plainText = stripMarkdown(content);
   const words = plainText ? plainText.split(' ').length : 0;
-  return Math.max(1, Math.ceil(words / 220));
+  return Math.max(1, Math.ceil(words / wordsPerMinute));
 }

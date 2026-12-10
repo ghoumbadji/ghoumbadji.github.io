@@ -7,19 +7,21 @@ const baseNormalized = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 
 function isActive(href: string): boolean {
   const target = `${baseNormalized}${href}`.replace(/\/+$/, '') || '/';
+  if (href === '/') {
+    return currentPath === target;
+  }
   return currentPath === target || currentPath.startsWith(`${target}/`);
 }
-
-const [brandLeft, brandRight] = SITE.handle.split('.');
 ---
 
 <header class="border-b border-[var(--border)] bg-[var(--bg)]">
   <div class="mx-auto flex max-w-[1120px] items-center justify-between px-5 sm:px-6">
     <a
       href={withBase('/')}
-      class="inline-flex items-baseline py-3.5 text-[1.15rem] font-semibold tracking-tight text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent)] sm:py-4 sm:text-[1.22rem]"
+      aria-label={`${SITE.name} - Home`}
+      class="inline-flex items-baseline py-3.5 text-[1.3rem] font-semibold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent)] sm:py-4 sm:text-[1.4rem]"
     >
-      <span>{brandLeft}</span><span class="text-[var(--accent)]">.</span><span>{brandRight}</span>
+      <span>gh</span><span class="text-[var(--accent)]">.</span>
     </a>
 
     <div class="flex items-center gap-3 sm:gap-6">
