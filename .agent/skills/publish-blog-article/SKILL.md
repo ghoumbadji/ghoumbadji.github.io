@@ -26,7 +26,7 @@ draft: false
 ---
 ```
 
-- Validate against `src/content.config.ts` (`title`, `description`, `date` required; `updatedDate`, `tags`, `math`, `draft` optional).
+- Validate against `src/content.config.ts` (`title`, `description`, `date` required; `tags`, `math`, `draft` optional).
 - Never use `# H1` inside the Markdown body (`title` renders the `54px` `<h1>`).
 
 ## 2. Structure & Writing Standards
@@ -44,9 +44,15 @@ draft: false
 1. Verify every arXiv ID, DOI, paper title, author list, and reported metric against primary sources (via arXiv API `https://export.arxiv.org/api/query?id_list=...` or web search) before finalizing.
 2. Enforce a strict 1-to-1 match between inline links in the article body and numbered entries in `## References` (no uncited orphan references and no unreferenced inline papers).
 
-## 4. Verification & Build
+## 4. Audio Narration & Verification
 
-Run the citation consistency check and production Astro build with Node 20:
+Generate or refresh the neural TTS MP3 narration for the article (requires network access for `edge-tts`):
+
+```bash
+npm run audio -- --only <slug>
+```
+
+Then run the citation consistency check and production Astro build with Node 20:
 
 ```bash
 export PATH="/home/hgeorges/.nvm/versions/node/v20.19.6/bin:$PATH"

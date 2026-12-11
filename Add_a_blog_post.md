@@ -1,6 +1,6 @@
 # How to Add a New Blog Article
 
-Adding a new article to the blog takes only a few minutes. Everything (the article page, collapsible left Table of Contents, reading time at 150 WPM, homepage listing, `/blog` search index, tag filters, sitemap, and RSS feed) updates automatically from a single Markdown file.
+Adding a new article to the blog takes only a few minutes. Everything (the article page, collapsible left Table of Contents, reading time at 180 WPM excluding References, homepage listing, `/blog` search index, tag filters, sitemap, and RSS feed) updates automatically from a single Markdown file.
 
 ---
 
@@ -49,7 +49,6 @@ draft: false
 | `title` | Yes | `string` | Displayed as the `54px` article title and on blog cards. |
 | `description` | Yes | `string` | Concise 1-2 sentence summary shown on cards, below the title, and in SEO/RSS metadata. |
 | `date` | Yes | `YYYY-MM-DD` | Publication date used to sort articles (newest first). |
-| `updatedDate` | No | `YYYY-MM-DD` | Optional last-updated date shown in the article metadata bar. |
 | `tags` | No | `string[]` | Lowercase keywords used by the `/blog` search & tag filter bar and displayed inside the article header. |
 | `math` | No | `boolean` | Set to `true` when using LaTeX equations (defaults to `false`). |
 | `draft` | No | `boolean` | Set to `true` to hide a work-in-progress article from production builds, listings, and RSS (defaults to `false`). |
@@ -103,7 +102,19 @@ Standard Markdown blockquotes (`>`) and tables (`| col1 | col2 |`) are styled au
 
 ---
 
-## Step 4: Preview Locally
+## Step 4: Generate Audio Narration (Optional)
+
+To generate a neural TTS MP3 narration (automatically skipping code blocks, tables, display equations, and `## References`):
+
+```bash
+npm run audio -- --only late-interaction-retrieval
+```
+
+This creates `public/audio/blog/late-interaction-retrieval.mp3`, and the audio player appears automatically at the top of the article.
+
+---
+
+## Step 5: Preview Locally
 
 Run the local development server from the project root:
 
@@ -118,7 +129,7 @@ Open `http://localhost:4321` in your browser and check:
 
 ---
 
-## Step 5: Verify & Publish
+## Step 6: Verify & Publish
 
 Before pushing, run the production check and static build:
 

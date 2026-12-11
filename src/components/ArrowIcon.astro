@@ -1,6 +1,6 @@
 ---
 interface Props {
-  direction: 'left' | 'right' | 'up' | 'up-right';
+  direction: 'left' | 'right' | 'up-right';
   class?: string;
 }
 
@@ -30,14 +30,6 @@ const { direction, class: className = 'h-3.5 w-3.5' } = Astro.props;
       <>
         <path d="M13 8H3" />
         <path d="M7 4L3 8l4 4" />
-      </>
-    )
-  }
-  {
-    direction === 'up' && (
-      <>
-        <path d="M8 13V3" />
-        <path d="M4 7l4-4 4 4" />
       </>
     )
   }

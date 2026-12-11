@@ -11,7 +11,7 @@
 - **Palette (scientific blue & cool gray, zero orange)**:
   - Light: `--bg: #ffffff`, `--surface-subtle: #f6f7f9`, `--text-primary: #222222`, `--text-muted: #666666`, `--border: #eaeaea`, `--accent: #1a5fb4` (`--accent-hover: #144b90`).
   - Dark: `--bg: #161616`, `--surface-subtle: #1f1f1f`, `--text-primary: #e6e6e6`, `--text-muted: #999999`, `--border: #2a2a2a`, `--accent: #6aa8ff`.
-- **Single font family**: Use the native system sans-serif stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`) for all UI, navigation, metadata, and tags. Reserve monospace strictly for `<code>`, `<pre>`, and `<kbd>`.
+- **Single font family**: Use self-hosted `'Ubuntu Sans Variable'` (`@fontsource-variable/ubuntu-sans`, falling back to `'Ubuntu Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`) for all UI, navigation, metadata, and tags. Reserve monospace strictly for `<code>`, `<pre>`, and `<kbd>`.
 - **Unified `1120px` width**: `Header.astro`, `Footer.astro`, and `BaseLayout.astro` must all stay locked to `max-w-[1120px]` so the navbar never resizes across routes and all content aligns flush with `gh.`.
 - **Uniform archive headings**: Top-level pages (`Blog`, `Research`, `Talks`, `Thoughts`) use `PageHeader.astro` (`32px`, `font-medium`).
 
@@ -23,7 +23,8 @@
   - Article (`BlogLayout.astro`): `54px` title, `19px` italic subtitle, `32px` numbered H2 (`1.`, `2.`) and `22px` numbered H3 (`1.1`, `1.2`) both colored with `var(--accent)`, `16px` body, collapsible `13px` all-dark left `Table of Contents` (bold L1, normal L2, underlined when active), and unnumbered `## References`.
 - **Research (`/research`, `src/data/publications.ts`) & Talks (`/talks`, `src/data/talks.ts`)**: Share `PlaceholderSection.astro` with transparent `Coming soon` placeholders until real papers, preprints, or talks are published.
 - **Thoughts (`/thoughts`, `src/content/thoughts/`)**: Grouped by year with underlined clickable links only and zero tags.
-- **Shared utilities**: Use `src/utils/content.ts` (`getPublishedBlogEntries`, `getPublishedThoughts`, `getAdjacentEntries`), `src/utils/readingTime.ts` (150 WPM default for blog, 200 WPM for thoughts), `src/components/ArrowIcon.astro`, `src/components/BackLink.astro`, `src/components/EntryPager.astro`, `src/components/PageHeader.astro`, and `src/components/PlaceholderSection.astro` instead of duplicating logic across pages.
+- **Shared utilities**: Use `src/utils/content.ts` (`getPublishedBlogEntries`, `getPublishedThoughts`, `getAdjacentEntries`), `src/utils/audio.ts` (`getAudioAsset`), `src/utils/readingTime.ts` (180 WPM default for blog excluding `## References`, 200 WPM for thoughts), `src/components/ArrowIcon.astro`, `src/components/AudioPlayer.astro`, `src/components/BackLink.astro`, `src/components/EntryPager.astro`, `src/components/PageHeader.astro`, and `src/components/PlaceholderSection.astro` instead of duplicating logic across pages.
+- **Audio narration**: Pre-generated neural TTS MP3s and word-level timing JSONs live in `public/audio/{blog,thoughts}/<slug>.{mp3,json}` via `npm run audio` (`scripts/generate_audio.py`, using local gitignored `.venv-tts/`). `AudioPlayer.astro` renders automatically whenever an MP3 exists, with 60fps word-by-word highlighting and click-any-word-to-jump when `.json` word timings are present.
 
 
 ## Git & Commit Conventions

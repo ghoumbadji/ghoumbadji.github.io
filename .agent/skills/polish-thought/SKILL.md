@@ -34,9 +34,15 @@ draft: false
 - **No em dashes** (`—` or `&mdash;`) anywhere in the title or body.
 - Avoid generic AI transitions ("In today's fast-paced world", "Ultimately, it's not just X, it's Y").
 
-## 3. Verification & Build
+## 3. Audio Narration & Verification
 
-Run the Astro typecheck and static build with Node 20:
+Generate or refresh the neural TTS MP3 narration for local notes (skip if the thought uses an external `url`):
+
+```bash
+npm run audio -- --collection thoughts --only <slug>
+```
+
+Then run the Astro typecheck and static build with Node 20:
 
 ```bash
 export PATH="/home/hgeorges/.nvm/versions/node/v20.19.6/bin:$PATH"

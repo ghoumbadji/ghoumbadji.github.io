@@ -1,8 +1,3 @@
-export interface SocialLinks {
-  github: string;
-  linkedin: string;
-}
-
 export const SITE = {
   name: 'Georges Houmbadji',
   description:
@@ -10,7 +5,7 @@ export const SITE = {
   socials: {
     github: 'https://github.com/ghoumbadji',
     linkedin: 'https://www.linkedin.com/in/ghoumbadji',
-  } satisfies SocialLinks,
+  },
   nav: [
     { label: 'About', href: '/' },
     { label: 'Blog', href: '/blog' },

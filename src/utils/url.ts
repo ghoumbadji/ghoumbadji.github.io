@@ -8,7 +8,7 @@ export function withBase(path: string): string {
   return `${normalizedBase}${normalizedPath}`;
 }
 
-export function formatDate(date: Date, style: 'long' | 'short' | 'monthDay' = 'long'): string {
+export function formatDate(date: Date, style: 'long' | 'monthDay' = 'long'): string {
   if (style === 'monthDay') {
     return date.toLocaleDateString('en-US', {
       month: 'short',
@@ -18,7 +18,7 @@ export function formatDate(date: Date, style: 'long' | 'short' | 'monthDay' = 'l
   }
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
-    month: style === 'short' ? 'short' : 'long',
+    month: 'long',
     day: 'numeric',
     timeZone: 'UTC',
   });
