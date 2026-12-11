@@ -1,8 +1,10 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AudioPlayer from '../../components/AudioPlayer.astro';
 import BackLink from '../../components/BackLink.astro';
 import EntryPager from '../../components/EntryPager.astro';
+import { getAudioAsset } from '../../utils/audio';
 import { getAdjacentEntries, getPublishedThoughts } from '../../utils/content';
 import { getReadingTime } from '../../utils/readingTime';
 import { formatDate } from '../../utils/url';
@@ -22,6 +24,7 @@ export async function getStaticPaths() {
 const { thought, prevThought, nextThought } = Astro.props;
 const { Content } = await render(thought);
 const readingTime = getReadingTime(thought.body, 200);
+const audio = getAudioAsset('thoughts', thought.id);
 ---
 
 <BaseLayout title={thought.data.title} description={thought.data.title}>
@@ -40,9 +43,18 @@ const readingTime = getReadingTime(thought.body, 200);
         <span>{readingTime} min read</span>
       </div>
 
-      <h1 class="mt-2.5 text-[2rem] font-semibold leading-[1.18] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[2.35rem]">
+      <h1
+        data-audio-title
+        class="mt-2.5 text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[2.35rem] sm:leading-[1.18]"
+      >
         {thought.data.title}
       </h1>
+
+      {
+        audio && (
+          <AudioPlayer src={audio.src} cuesSrc={audio.cuesSrc} label="Listen to this note" />
+        )
+      }
     </header>
 
     <div class="prose article-prose">

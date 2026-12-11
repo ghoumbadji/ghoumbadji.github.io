@@ -1,0 +1,578 @@
+---
+import { withBase } from '../utils/url';
+
+interface Props {
+  src: string;
+  cuesSrc?: string | null;
+  label?: string;
+}
+
+const { src, cuesSrc = null, label = 'Listen to this article' } = Astro.props;
+const audioUrl = withBase(src);
+const cuesUrl = cuesSrc ? withBase(cuesSrc) : '';
+---
+
+<div
+  class="audio-player my-6 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-3 sm:px-4 sm:py-3.5"
+  data-audio-player
+  data-cues-url={cuesUrl}
+>
+  <audio preload="metadata" src={audioUrl} data-audio-el></audio>
+
+  <div class="flex items-center gap-2.5 sm:gap-3.5">
+    <button
+      type="button"
+      data-audio-toggle
+      aria-label={label}
+      class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] sm:h-9 sm:w-9"
+    >
+      <svg
+        data-icon-play
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="currentColor"
+        class="ml-0.5 h-3.5 w-3.5"
+      >
+        <path d="M4 2.75v10.5L13 8 4 2.75Z"></path>
+      </svg>
+      <svg
+        data-icon-pause
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="currentColor"
+        class="hidden h-3.5 w-3.5"
+      >
+        <rect x="3.5" y="2.75" width="3.2" height="10.5" rx="0.8"></rect>
+        <rect x="9.3" y="2.75" width="3.2" height="10.5" rx="0.8"></rect>
+      </svg>
+    </button>
+
+    <div class="min-w-0 flex-1">
+      <div class="mb-1.5 flex items-baseline justify-between gap-3">
+        <span class="truncate text-[13px] font-medium text-[var(--text-primary)]">
+          {label}
+          {cuesUrl && (
+            <span class="ml-2 hidden text-[11.5px] font-normal text-[var(--text-muted)] md:inline">
+              &middot; Click any word to jump
+            </span>
+          )}
+        </span>
+        <span class="tabular-date shrink-0 text-[12px] text-[var(--text-muted)]">
+          <span data-audio-current>0:00</span>
+          <span aria-hidden="true" class="mx-0.5">/</span>
+          <span data-audio-duration>--:--</span>
+        </span>
+      </div>
+
+      <input
+        type="range"
+        min="0"
+        max="1000"
+        value="0"
+        step="1"
+        data-audio-seek
+        aria-label="Audio playback position"
+        class="audio-range block w-full cursor-pointer"
+        style="--audio-pct: 0%;"
+      />
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1.5">
+      <button
+        type="button"
+        data-audio-skip="-15"
+        aria-label="Rewind 15 seconds"
+        title="Back 15s"
+        class="hidden cursor-pointer rounded-md px-1.5 py-1 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--bg)] hover:text-[var(--accent)] sm:inline-flex"
+      >
+        -15s
+      </button>
+      <button
+        type="button"
+        data-audio-skip="15"
+        aria-label="Forward 15 seconds"
+        title="Forward 15s"
+        class="hidden cursor-pointer rounded-md px-1.5 py-1 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--bg)] hover:text-[var(--accent)] sm:inline-flex"
+      >
+        +15s
+      </button>
+      <button
+        type="button"
+        data-audio-speed
+        aria-label="Playback speed"
+        title="Change playback speed"
+        class="tabular-date min-h-[34px] min-w-[44px] cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-0.5 text-center text-[12px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] sm:min-h-0"
+      >
+        1x
+      </button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+    const WORD_SPLIT =
+      /([A-Za-z0-9\u00C0-\u024F]+(?:[-_'\u2019][A-Za-z0-9\u00C0-\u024F]+|\/[0-9]+|,[0-9]{3})*)/;
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const mins = Math.floor(sec / 60);
+      const rem = Math.floor(sec % 60);
+      return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    function normalizeToken(str) {
+      return (str || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]/g, '');
+    }
+
+    function tokensPrefixMatch(spokenNorm, domNorm) {
+      if (!spokenNorm || !domNorm) return false;
+      if (spokenNorm === domNorm) return true;
+      if (domNorm.length >= 2 && spokenNorm.length >= 2) {
+        if (domNorm.startsWith(spokenNorm) || spokenNorm.startsWith(domNorm)) return true;
+      }
+      return false;
+    }
+
+    function findDomMatch(domTokens, startIdx, maxLook, sNorm) {
+      for (let k = startIdx; k < maxLook; k++) {
+        if (!domTokens[k].isMath && domTokens[k].norm === sNorm) return k;
+      }
+      for (let k = startIdx; k < maxLook; k++) {
+        if (!domTokens[k].isMath && tokensPrefixMatch(sNorm, domTokens[k].norm)) return k;
+      }
+      return -1;
+    }
+
+    function collectSpokenBlocks(article) {
+      const items = [];
+      const titleEl = article.querySelector('[data-audio-title]');
+      if (titleEl) items.push({ kind: 'title', el: titleEl });
+
+      const subtitleEl = article.querySelector('[data-audio-subtitle]');
+      if (subtitleEl) items.push({ kind: 'description', el: subtitleEl });
+
+      const prose = article.querySelector('.article-prose');
+      if (!prose) return items;
+
+      for (const child of Array.from(prose.children)) {
+        const tag = child.tagName;
+        if (tag === 'H2' && child.id.toLowerCase() === 'references') break;
+        if (tag === 'H2') {
+          items.push({ kind: 'h2', el: child });
+        } else if (tag === 'H3') {
+          items.push({ kind: 'h3', el: child });
+        } else if (tag === 'P') {
+          const isPureDisplayMath =
+            child.children.length === 1 &&
+            child.firstElementChild?.classList.contains('katex-display');
+          if (!isPureDisplayMath && child.textContent?.trim()) {
+            items.push({ kind: 'p', el: child });
+          }
+        } else if (tag === 'UL' || tag === 'OL') {
+          for (const li of Array.from(child.children)) {
+            if (li.tagName === 'LI' && li.textContent?.trim()) {
+              items.push({ kind: 'li', el: li });
+            }
+          }
+        } else if (tag === 'BLOCKQUOTE') {
+          if (child.textContent?.trim()) {
+            items.push({ kind: 'blockquote', el: child });
+          }
+        }
+      }
+      return items;
+    }
+
+    function tokenizeBlockElement(rootEl) {
+      const tokens = [];
+
+      function walk(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.nodeValue || '';
+          if (!text.trim()) return;
+          const parts = text.split(WORD_SPLIT);
+          if (parts.length <= 1) return;
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < parts.length; i++) {
+            const part = parts[i];
+            if (!part) continue;
+            if (i % 2 === 1) {
+              const span = document.createElement('span');
+              span.className = 'audio-word';
+              span.textContent = part;
+              frag.appendChild(span);
+              tokens.push({ el: span, norm: normalizeToken(part), isMath: false });
+            } else {
+              frag.appendChild(document.createTextNode(part));
+            }
+          }
+          node.parentNode?.replaceChild(frag, node);
+          return;
+        }
+
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const el = node;
+          if (el.classList.contains('heading-anchor-btn')) return;
+          if (el.classList.contains('katex')) {
+            el.classList.add('audio-word');
+            tokens.push({ el, norm: '', isMath: true });
+            return;
+          }
+          for (const child of Array.from(el.childNodes)) {
+            walk(child);
+          }
+        }
+      }
+
+      walk(rootEl);
+      return tokens;
+    }
+
+    function assignStart(el, start) {
+      if (!el.dataset.audioStart) el.dataset.audioStart = String(start);
+    }
+
+    function alignBlockWords(domTokens, spokenWords, blockStart) {
+      const timeline = [];
+      if (domTokens.length === 0 || spokenWords.length === 0) return timeline;
+
+      let dIdx = 0;
+      for (let sIdx = 0; sIdx < spokenWords.length; sIdx++) {
+        const [start, end, rawWord] = spokenWords[sIdx];
+        const rawParts = (rawWord || '').trim().split(/\s+/).filter(Boolean);
+        const normParts = rawParts.map(normalizeToken).filter(Boolean);
+        const sNorm = normalizeToken(rawWord);
+
+        if (dIdx >= domTokens.length) {
+          timeline.push({ start, end, els: [domTokens[domTokens.length - 1].el] });
+          continue;
+        }
+
+        if (normParts.length > 1) {
+          const firstMatch = findDomMatch(
+            domTokens,
+            dIdx,
+            Math.min(domTokens.length, dIdx + 6),
+            normParts[0],
+          );
+          if (firstMatch !== -1) {
+            const matchedEls = [domTokens[firstMatch].el];
+            assignStart(domTokens[firstMatch].el, start);
+            let cursor = firstMatch + 1;
+            for (let p = 1; p < normParts.length && cursor < domTokens.length; p++) {
+              const subMatch = findDomMatch(
+                domTokens,
+                cursor,
+                Math.min(domTokens.length, cursor + 3),
+                normParts[p],
+              );
+              if (subMatch !== -1) {
+                matchedEls.push(domTokens[subMatch].el);
+                assignStart(domTokens[subMatch].el, start);
+                cursor = subMatch + 1;
+              }
+            }
+            timeline.push({ start, end, els: matchedEls });
+            dIdx = cursor;
+            continue;
+          }
+        }
+
+        let matchedDom = -1;
+
+        if (domTokens[dIdx].isMath) {
+          const nextWordMatch = findDomMatch(
+            domTokens,
+            dIdx + 1,
+            Math.min(domTokens.length, dIdx + 4),
+            sNorm,
+          );
+          if (nextWordMatch !== -1) {
+            matchedDom = nextWordMatch;
+          } else {
+            const mathEl = domTokens[dIdx].el;
+            assignStart(mathEl, start);
+            timeline.push({ start, end, els: [mathEl] });
+            continue;
+          }
+        } else {
+          matchedDom = findDomMatch(
+            domTokens,
+            dIdx,
+            Math.min(domTokens.length, dIdx + 6),
+            sNorm,
+          );
+        }
+
+        if (matchedDom !== -1) {
+          const el = domTokens[matchedDom].el;
+          assignStart(el, start);
+          timeline.push({ start, end, els: [el] });
+          dIdx = matchedDom + 1;
+        } else {
+          const el = domTokens[Math.max(0, dIdx - 1)].el;
+          assignStart(el, start);
+          timeline.push({ start, end, els: [el] });
+        }
+      }
+
+      let lastTime = blockStart;
+      for (const tok of domTokens) {
+        if (tok.el.dataset.audioStart) {
+          lastTime = Number(tok.el.dataset.audioStart);
+        } else {
+          tok.el.dataset.audioStart = String(lastTime);
+        }
+      }
+
+      return timeline;
+    }
+
+    function findActiveWordIndex(timeline, t) {
+      let lo = 0;
+      let hi = timeline.length - 1;
+      let candidate = -1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (timeline[mid].start <= t) {
+          candidate = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      return candidate;
+    }
+
+    document.querySelectorAll('[data-audio-player]').forEach((root) => {
+      if (root.dataset.audioReady === 'true') return;
+      root.dataset.audioReady = 'true';
+
+      const audio = root.querySelector('[data-audio-el]');
+      const toggleBtn = root.querySelector('[data-audio-toggle]');
+      const iconPlay = root.querySelector('[data-icon-play]');
+      const iconPause = root.querySelector('[data-icon-pause]');
+      const currentEl = root.querySelector('[data-audio-current]');
+      const durationEl = root.querySelector('[data-audio-duration]');
+      const seekInput = root.querySelector('[data-audio-seek]');
+      const speedBtn = root.querySelector('[data-audio-speed]');
+      const skipBtns = root.querySelectorAll('[data-audio-skip]');
+      const cuesUrl = root.getAttribute('data-cues-url') || '';
+      const article = root.closest('article');
+
+      if (!(audio instanceof HTMLAudioElement)) return;
+
+      let speedIndex = 0;
+      let isSeeking = false;
+      let hasStarted = false;
+      let timeline = [];
+      let activeEls = [];
+      let rafId = 0;
+
+      function clearHighlight() {
+        for (const el of activeEls) {
+          el.classList.remove('is-spoken-word');
+        }
+        activeEls = [];
+      }
+
+      function setActiveElements(els) {
+        if (
+          els.length === activeEls.length &&
+          els.every((el, idx) => el === activeEls[idx])
+        ) {
+          return;
+        }
+        for (const el of activeEls) {
+          el.classList.remove('is-spoken-word');
+        }
+        activeEls = els;
+        for (const el of activeEls) {
+          el.classList.add('is-spoken-word');
+        }
+      }
+
+      function syncWord() {
+        if (timeline.length === 0 || !hasStarted) return;
+        const idx = findActiveWordIndex(timeline, audio.currentTime);
+        setActiveElements(idx >= 0 ? timeline[idx].els : []);
+      }
+
+      function startSyncLoop() {
+        if (rafId) return;
+        const tick = () => {
+          if (audio.paused || audio.ended) {
+            rafId = 0;
+            return;
+          }
+          syncWord();
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function stopSyncLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      function jumpToTime(sec, clickedEl) {
+        hasStarted = true;
+        const doJump = () => {
+          audio.currentTime = Math.max(0, sec);
+          if (clickedEl) setActiveElements([clickedEl]);
+          audio.play().catch(() => {});
+          syncProgress();
+          startSyncLoop();
+        };
+        if (audio.readyState >= 1) {
+          doJump();
+        } else {
+          audio.addEventListener('loadedmetadata', doJump, { once: true });
+          audio.load();
+        }
+      }
+
+      async function initWordSync() {
+        if (!cuesUrl || !article) return;
+        try {
+          const res = await fetch(cuesUrl);
+          if (!res.ok) return;
+          const data = await res.json();
+          const cues = Array.isArray(data?.cues) ? data.cues : [];
+          const domBlocks = collectSpokenBlocks(article);
+          if (cues.length === 0 || cues.length !== domBlocks.length) return;
+
+          const combined = [];
+          for (let i = 0; i < cues.length; i++) {
+            const cue = cues[i];
+            const domTokens = tokenizeBlockElement(domBlocks[i].el);
+            const words = Array.isArray(cue.words) ? cue.words : [];
+            const aligned = alignBlockWords(domTokens, words, Number(cue.start));
+            for (const entry of aligned) combined.push(entry);
+          }
+
+          timeline = combined;
+          if (timeline.length === 0) return;
+
+          article.classList.add('audio-sync-ready');
+          article.addEventListener('click', (event) => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            if (target.closest('a, button, input, summary')) return;
+            const selection = window.getSelection?.()?.toString().trim();
+            if (selection) return;
+            const wordEl = target.closest('.audio-word');
+            if (!(wordEl instanceof HTMLElement) || !wordEl.dataset.audioStart) return;
+            jumpToTime(Number(wordEl.dataset.audioStart), wordEl);
+          });
+        } catch {
+          // Audio playback still works if cue loading fails.
+        }
+      }
+
+      function syncButton() {
+        const playing = !audio.paused && !audio.ended;
+        iconPlay?.classList.toggle('hidden', playing);
+        iconPause?.classList.toggle('hidden', !playing);
+        toggleBtn?.setAttribute('aria-label', playing ? 'Pause audio' : 'Play audio');
+      }
+
+      function syncProgress() {
+        if (!currentEl || !(seekInput instanceof HTMLInputElement)) return;
+        currentEl.textContent = formatTime(audio.currentTime);
+        if (Number.isFinite(audio.duration) && audio.duration > 0 && !isSeeking) {
+          const pct = Math.min(100, Math.max(0, (audio.currentTime / audio.duration) * 100));
+          seekInput.value = String(Math.round(pct * 10));
+          seekInput.style.setProperty('--audio-pct', `${pct}%`);
+        }
+      }
+
+      function syncDuration() {
+        if (durationEl && Number.isFinite(audio.duration) && audio.duration > 0) {
+          durationEl.textContent = formatTime(audio.duration);
+        }
+      }
+
+      toggleBtn?.addEventListener('click', () => {
+        if (audio.paused) {
+          hasStarted = true;
+          audio.play().catch(() => {});
+        } else {
+          audio.pause();
+        }
+      });
+
+      speedBtn?.addEventListener('click', () => {
+        speedIndex = (speedIndex + 1) % SPEEDS.length;
+        const rate = SPEEDS[speedIndex];
+        audio.playbackRate = rate;
+        speedBtn.textContent = `${rate}x`;
+      });
+
+      skipBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.getAttribute('data-audio-skip') || '0');
+          if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+          hasStarted = true;
+          audio.currentTime = Math.min(audio.duration, Math.max(0, audio.currentTime + delta));
+          syncProgress();
+          syncWord();
+        });
+      });
+
+      if (seekInput instanceof HTMLInputElement) {
+        seekInput.addEventListener('input', () => {
+          isSeeking = true;
+          const pct = Number(seekInput.value) / 10;
+          seekInput.style.setProperty('--audio-pct', `${pct}%`);
+          if (currentEl && Number.isFinite(audio.duration) && audio.duration > 0) {
+            currentEl.textContent = formatTime((pct / 100) * audio.duration);
+          }
+        });
+
+        const commitSeek = () => {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            hasStarted = true;
+            const pct = Number(seekInput.value) / 1000;
+            audio.currentTime = pct * audio.duration;
+          }
+          isSeeking = false;
+          syncProgress();
+          syncWord();
+        };
+
+        seekInput.addEventListener('change', commitSeek);
+        seekInput.addEventListener('pointerup', commitSeek);
+      }
+
+      audio.addEventListener('loadedmetadata', syncDuration);
+      audio.addEventListener('durationchange', syncDuration);
+      audio.addEventListener('timeupdate', syncProgress);
+      audio.addEventListener('play', () => {
+        hasStarted = true;
+        syncButton();
+        syncWord();
+        startSyncLoop();
+      });
+      audio.addEventListener('pause', () => {
+        stopSyncLoop();
+        syncButton();
+      });
+      audio.addEventListener('ended', () => {
+        stopSyncLoop();
+        hasStarted = false;
+        clearHighlight();
+        syncButton();
+        syncProgress();
+      });
+
+      if (audio.readyState >= 1) syncDuration();
+      initWordSync();
+    });
+  })();
+</script>
