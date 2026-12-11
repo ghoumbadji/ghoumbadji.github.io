@@ -3,10 +3,9 @@ import { SITE } from '../data/site';
 import { withBase } from '../utils/url';
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const baseNormalized = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 
 function isActive(href: string): boolean {
-  const target = `${baseNormalized}${href}`.replace(/\/+$/, '') || '/';
+  const target = withBase(href).replace(/\/+$/, '') || '/';
   if (href === '/') {
     return currentPath === target;
   }
@@ -15,7 +14,7 @@ function isActive(href: string): boolean {
 ---
 
 <header class="border-b border-[var(--border)] bg-[var(--bg)]">
-  <div class="mx-auto flex max-w-[1120px] items-center justify-between px-5 sm:px-6">
+  <div class="mx-auto flex max-w-[1120px] items-center justify-between px-4 sm:px-6">
     <a
       href={withBase('/')}
       aria-label={`${SITE.name} - Home`}
@@ -59,7 +58,7 @@ function isActive(href: string): boolean {
           type="button"
           aria-label="Toggle color theme"
           title="Toggle light/dark mode"
-          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
+          class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:h-8 sm:w-8"
         >
           <svg
             class="h-[17px] w-[17px] dark:hidden"
@@ -100,7 +99,8 @@ function isActive(href: string): boolean {
           type="button"
           aria-label="Toggle navigation menu"
           aria-expanded="false"
-          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:hidden"
+          aria-controls="mobile-menu"
+          class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:hidden"
         >
           <svg
             class="h-5 w-5"
@@ -124,9 +124,9 @@ function isActive(href: string): boolean {
   <nav
     id="mobile-menu"
     aria-label="Mobile navigation"
-    class="hidden border-t border-[var(--border)] bg-[var(--bg)] px-5 py-3.5 sm:hidden"
+    class="hidden border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 sm:hidden"
   >
-    <ul class="flex flex-col gap-1.5">
+    <ul class="flex flex-col gap-0.5">
       {
         SITE.nav.map((item) => {
           const active = isActive(item.href);
@@ -136,10 +136,10 @@ function isActive(href: string): boolean {
                 href={withBase(item.href)}
                 aria-current={active ? 'page' : undefined}
                 class:list={[
-                  'block py-1.5 text-[1.02rem]',
+                  'block rounded-md px-2 py-2.5 text-[1.02rem] transition-colors duration-150',
                   active
-                    ? 'font-semibold text-[var(--accent)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                    ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--accent)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]',
                 ]}
               >
                 {item.label}
@@ -162,10 +162,32 @@ function isActive(href: string): boolean {
 
     const menuBtn = document.getElementById('mobile-menu-toggle');
     const mobileMenu = document.getElementById('mobile-menu');
+    const closeMenu = () => {
+      if (!menuBtn || !mobileMenu) return;
+      menuBtn.setAttribute('aria-expanded', 'false');
+      mobileMenu.classList.add('hidden');
+    };
+
     menuBtn?.addEventListener('click', () => {
       const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
       menuBtn.setAttribute('aria-expanded', String(!expanded));
       mobileMenu?.classList.toggle('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        closeMenu();
+        menuBtn?.focus();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileMenu || mobileMenu.classList.contains('hidden')) return;
+      const target = e.target;
+      if (!(target instanceof Node)) return;
+      if (!mobileMenu.contains(target) && !menuBtn?.contains(target)) {
+        closeMenu();
+      }
     });
   })();
 </script>

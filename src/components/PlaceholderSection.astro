@@ -17,12 +17,12 @@ interface Props {
 const { id, heading, badge = 'Coming soon', notice, items } = Astro.props;
 ---
 
-<section id={id} class="rounded-xl bg-[var(--surface-subtle)] px-6 py-6">
-  <div class="mb-4 flex items-center justify-between gap-4 border-b-2 border-[var(--accent)] pb-2.5">
-    <h2 class="text-[1.25rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+<section id={id} class="rounded-xl bg-[var(--surface-subtle)] px-4 py-5 sm:px-6 sm:py-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b-2 border-[var(--accent)] pb-2.5">
+    <h2 class="text-[1.15rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)] sm:text-[1.25rem]">
       {heading}
     </h2>
-    <span class="rounded-full border border-[var(--accent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+    <span class="shrink-0 rounded-full border border-[var(--accent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
       {badge}
     </span>
   </div>

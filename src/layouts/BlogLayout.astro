@@ -2,10 +2,11 @@
 import type { MarkdownHeading } from 'astro';
 import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
-import ArrowIcon from '../components/ArrowIcon.astro';
+import AudioPlayer from '../components/AudioPlayer.astro';
 import BackLink from '../components/BackLink.astro';
 import EntryPager from '../components/EntryPager.astro';
 import { SITE } from '../data/site';
+import type { AudioAsset } from '../utils/audio';
 import type { AdjacentEntry } from '../utils/content';
 import { formatDate, withBase } from '../utils/url';
 
@@ -27,9 +28,9 @@ interface Props {
   title: string;
   description: string;
   date: Date;
-  updatedDate?: Date;
   tags: string[];
   readingTime: number;
+  audio?: AudioAsset | null;
   headings: MarkdownHeading[];
   prevEntry?: AdjacentEntry | null;
   nextEntry?: AdjacentEntry | null;
@@ -39,9 +40,9 @@ const {
   title,
   description,
   date,
-  updatedDate,
   tags,
   readingTime,
+  audio,
   headings,
   prevEntry,
   nextEntry,
@@ -92,42 +93,20 @@ const hasToc = tocGroups.length > 0;
   <div
     class:list={[
       hasToc
-        ? 'lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-14'
+        ? 'lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-12'
         : 'w-full',
     ]}
   >
     {
       hasToc && (
         <aside
-          aria-label="Table of contents"
-          class="thin-scroll hidden lg:sticky lg:top-8 lg:block lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-2"
+          aria-label="Table of Contents"
+          class="article-toc thin-scroll hidden lg:block lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-2"
         >
-          <div class="mb-4">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-                Table of Contents
-              </p>
-              <span
-                id="toc-progress-pct"
-                class="tabular-date text-[11px] text-[var(--text-muted)]"
-              >
-                0%
-              </span>
-            </div>
-            <div
-              aria-hidden="true"
-              class="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-[var(--border)]"
-            >
-              <div
-                id="toc-progress-bar"
-                class="h-full w-0 bg-[var(--accent)] transition-[width] duration-75"
-              >
-              </div>
-            </div>
-          </div>
+          <div class="article-toc-title">Table of Contents</div>
 
-          <nav>
-            <ul class="space-y-1 border-l border-[var(--border)]">
+          <nav aria-label="Table of Contents">
+            <ul>
               {tocGroups.map((group, idx) => {
                 const hasChildren = group.children.length > 0;
                 return (
@@ -135,53 +114,20 @@ const hasToc = tocGroups.length > 0;
                     class:list={['toc-group', idx === 0 && 'is-open']}
                     data-toc-group={group.slug}
                   >
-                    <a
-                      href={`#${group.slug}`}
-                      data-toc-link={group.slug}
-                      data-toc-level="1"
-                      class="article-toc-link article-toc-link--l1 -ml-[1px]"
-                    >
-                      <span class="flex items-start justify-between gap-2">
-                        <span class="grid grid-cols-[auto_1fr] gap-x-1.5">
-                          {group.number && (
-                            <span class="tabular-date text-[var(--text-muted)]">{group.number}</span>
-                          )}
-                          <span>{group.text}</span>
-                        </span>
-                        {hasChildren && (
-                          <svg
-                            aria-hidden="true"
-                            class="toc-chevron mt-[3px] h-3 w-3 shrink-0 text-[var(--text-muted)]"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <path d="M6 3.5L10.5 8L6 12.5" />
-                          </svg>
-                        )}
-                      </span>
+                    <a href={`#${group.slug}`} data-toc-link={group.slug}>
+                      {group.number ? `${group.number} ${group.text}` : group.text}
                     </a>
 
                     {hasChildren && (
-                      <ul class="toc-children mt-0.5 mb-1.5 space-y-0.5">
+                      <ul class="toc-children">
                         {group.children.map((child) => (
                           <li>
                             <a
                               href={`#${child.slug}`}
                               data-toc-link={child.slug}
-                              data-toc-level="2"
                               data-toc-parent={group.slug}
-                              class="article-toc-link article-toc-link--l2 -ml-[1px]"
                             >
-                              <span class="grid grid-cols-[auto_1fr] gap-x-1.5">
-                                <span class="tabular-date text-[var(--text-muted)]">
-                                  {child.number}
-                                </span>
-                                <span>{child.text}</span>
-                              </span>
+                              {`${child.number} ${child.text}`}
                             </a>
                           </li>
                         ))}
@@ -192,23 +138,6 @@ const hasToc = tocGroups.length > 0;
               })}
             </ul>
           </nav>
-
-          <div
-            id="back-to-top-wrap"
-            class="mt-5 hidden border-t border-[var(--border)] pt-3.5"
-          >
-            <button
-              id="back-to-top-btn"
-              type="button"
-              class="group inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
-            >
-              <ArrowIcon
-                direction="up"
-                class="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5"
-              />
-              <span>Back to top</span>
-            </button>
-          </div>
         </aside>
       )
     }
@@ -217,15 +146,21 @@ const hasToc = tocGroups.length > 0;
       <BackLink href="/blog" label="All blog articles" />
 
       <header class="mb-10">
-        <h1 class="text-[36px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[44px] lg:text-[54px] lg:leading-[1.08]">
+        <h1
+          data-audio-title
+          class="text-[30px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[44px] sm:leading-[1.1] lg:text-[54px] lg:leading-[1.08]"
+        >
           {title}
         </h1>
 
-        <p class="mt-5 text-[19px] italic leading-[1.6] text-[var(--subtitle-color)]">
+        <p
+          data-audio-subtitle
+          class="mt-4 text-[17px] italic leading-[1.58] text-[var(--subtitle-color)] sm:mt-5 sm:text-[19px] sm:leading-[1.6]"
+        >
           {description}
         </p>
 
-        <div class="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[var(--border)] py-4 text-[13.5px] sm:grid-cols-3">
+        <div class="mt-7 flex flex-wrap gap-x-7 gap-y-3 border-y border-[var(--border)] py-3.5 text-[13.5px] sm:mt-8 sm:grid sm:grid-cols-3 sm:gap-x-6 sm:gap-y-4 sm:py-4">
           <div>
             <p class="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
               Author
@@ -246,11 +181,6 @@ const hasToc = tocGroups.length > 0;
             </p>
             <p class="tabular-date mt-1 font-medium text-[var(--text-primary)]">
               {readingTime} min read
-              {updatedDate && (
-                <span class="font-normal text-[var(--text-muted)]">
-                  {' '}(updated {formatDate(updatedDate, 'short')})
-                </span>
-              )}
             </p>
           </div>
         </div>
@@ -269,35 +199,49 @@ const hasToc = tocGroups.length > 0;
             </div>
           )
         }
+
+        {
+          audio && (
+            <AudioPlayer
+              src={audio.src}
+              cuesSrc={audio.cuesSrc}
+              label="Listen to this article"
+            />
+          )
+        }
       </header>
 
       {
         hasToc && (
-          <details class="mb-9 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-3.5 lg:hidden">
-            <summary class="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+          <details
+            data-mobile-toc
+            class="mb-8 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 sm:mb-9 sm:px-5 sm:py-3.5 lg:hidden"
+          >
+            <summary class="cursor-pointer select-none text-[14px] font-semibold text-[var(--text-primary)]">
               Table of Contents
             </summary>
-            <nav aria-label="Mobile table of contents" class="mt-3">
-              <ul class="space-y-1.5 text-[13px]">
+            <nav
+              aria-label="Mobile Table of Contents"
+              class="mt-2.5 border-l border-[var(--border)] pl-4 text-[13px] leading-[1.6]"
+            >
+              <ul class="mb-1.5 list-none pl-[1em]">
                 {tocGroups.map((group) => (
-                  <li>
+                  <li class="my-[0.25em]">
                     <a
                       href={`#${group.slug}`}
-                      class="font-bold text-[var(--text-primary)] underline-offset-3 hover:underline"
+                      class="font-bold text-[var(--text-primary)] no-underline hover:underline"
                     >
-                      {group.number && <span class="mr-1">{group.number}</span>}
-                      {group.text}
+                      {group.number ? `${group.number} ${group.text}` : group.text}
                     </a>
                     {group.children.length > 0 && (
-                      <ul class="mt-1 space-y-1 pl-4">
+                      <ul class="mb-1.5 list-none pl-[1em]">
                         {group.children.map((child) => (
-                          <li>
+                          <li class="my-[0.25em]">
                             <a
                               href={`#${child.slug}`}
-                              class="font-normal text-[var(--text-primary)] underline-offset-3 hover:underline"
+                              class="font-normal text-[var(--text-primary)] no-underline hover:underline"
                             >
-                              <span class="mr-1">{child.number}</span>
-                              {child.text}
+                              {`${child.number} ${child.text}`}
                             </a>
                           </li>
                         ))}
@@ -322,23 +266,49 @@ const hasToc = tocGroups.length > 0;
   <script is:inline>
     (() => {
       const bar = document.getElementById('reading-progress');
-      const tocBar = document.getElementById('toc-progress-bar');
-      const pctLabel = document.getElementById('toc-progress-pct');
-      const backToTopWrap = document.getElementById('back-to-top-wrap');
-      const backToTop = document.getElementById('back-to-top-btn');
       const tocGroups = Array.from(document.querySelectorAll('[data-toc-group]'));
       const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
       const headingElements = tocLinks
         .map((link) => document.getElementById(link.dataset.tocLink || ''))
         .filter(Boolean);
 
-      function openGroup(groupSlug) {
+      function setGroupState(group, open, immediate) {
+        const sub = group.querySelector(':scope > .toc-children');
+        const wasOpen = group.classList.contains('is-open');
+        group.classList.toggle('is-open', open);
+        if (!sub) return;
+        if (immediate) {
+          sub.style.transition = 'none';
+          sub.style.height = open ? 'auto' : '0px';
+          void sub.offsetHeight;
+          sub.style.transition = '';
+          return;
+        }
+        if (wasOpen === open) return;
+        if (open) {
+          sub.style.height = '0px';
+          void sub.offsetHeight;
+          sub.style.height = `${sub.scrollHeight}px`;
+          const onEnd = (e) => {
+            if (e.propertyName !== 'height') return;
+            sub.removeEventListener('transitionend', onEnd);
+            if (group.classList.contains('is-open')) sub.style.height = 'auto';
+          };
+          sub.addEventListener('transitionend', onEnd);
+        } else {
+          sub.style.height = `${sub.scrollHeight}px`;
+          void sub.offsetHeight;
+          sub.style.height = '0px';
+        }
+      }
+
+      function openGroup(groupSlug, immediate = false) {
         tocGroups.forEach((group) => {
-          group.classList.toggle('is-open', group.dataset.tocGroup === groupSlug);
+          setGroupState(group, group.dataset.tocGroup === groupSlug, immediate);
         });
       }
 
-      function setActiveHeading(id) {
+      function setActiveHeading(id, immediate = false) {
         let activeParentSlug = null;
         tocLinks.forEach((link) => {
           const isMatch = link.dataset.tocLink === id;
@@ -348,7 +318,7 @@ const hasToc = tocGroups.length > 0;
           }
         });
         if (activeParentSlug) {
-          openGroup(activeParentSlug);
+          openGroup(activeParentSlug, immediate);
         }
       }
 
@@ -362,6 +332,7 @@ const hasToc = tocGroups.length > 0;
         });
       });
 
+      let initialized = false;
       let ticking = false;
       const onScroll = () => {
         if (ticking) return;
@@ -373,14 +344,11 @@ const hasToc = tocGroups.length > 0;
           const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
 
           if (bar) bar.style.width = `${pct}%`;
-          if (tocBar) tocBar.style.width = `${pct}%`;
-          if (pctLabel) pctLabel.textContent = `${Math.round(pct)}%`;
-          if (backToTopWrap) backToTopWrap.classList.toggle('hidden', scrollTop < 320);
 
           if (headingElements.length > 0 && Date.now() > manualLockUntil) {
             const atBottom = docHeight > 0 && scrollTop >= docHeight - 24;
             if (atBottom) {
-              setActiveHeading(headingElements[headingElements.length - 1].id);
+              setActiveHeading(headingElements[headingElements.length - 1].id, !initialized);
             } else {
               let currentId = headingElements[0].id;
               for (const el of headingElements) {
@@ -390,10 +358,11 @@ const hasToc = tocGroups.length > 0;
                   break;
                 }
               }
-              setActiveHeading(currentId);
+              setActiveHeading(currentId, !initialized);
             }
           }
 
+          initialized = true;
           ticking = false;
         });
       };
@@ -401,8 +370,13 @@ const hasToc = tocGroups.length > 0;
       window.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
 
-      backToTop?.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.querySelectorAll('[data-mobile-toc]').forEach((detailsEl) => {
+        detailsEl.addEventListener('click', (event) => {
+          const target = event.target;
+          if (target instanceof Element && target.closest('a')) {
+            detailsEl.removeAttribute('open');
+          }
+        });
       });
 
       document.querySelectorAll('.article-prose h2[id], .article-prose h3[id]').forEach((heading) => {
@@ -425,7 +399,7 @@ const hasToc = tocGroups.length > 0;
               delete btn.dataset.copied;
             }, 1400);
           } catch {
-            // hash already updated in address bar
+            // Clipboard access may be unavailable in restricted contexts.
           }
         });
         heading.appendChild(btn);
