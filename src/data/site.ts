@@ -1,5 +1,6 @@
 export const SITE = {
   name: 'Georges Houmbadji',
+  email: 'georgesbryandhoumbadji@gmail.com',
   description:
     'Personal website, technical blog, research, talks, and thoughts by Georges Houmbadji, AI Engineer in Paris.',
   socials: {

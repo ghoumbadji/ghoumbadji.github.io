@@ -5,7 +5,7 @@ A minimalist, static personal website, technical blog, and research archive for 
 ## Features
 
 - **Minimalist Research Aesthetic**: White background (`#ffffff`), cool gray hierarchy (`#222222`, `#666666`, `#f6f7f9`, `#eaeaea`), scientific blue accent (`#1a5fb4`), self-hosted `Ubuntu Sans` typography (`@fontsource-variable/ubuntu-sans`), and light/dark mode toggle.
-- **About / Home (`/`)**: Rounded-square portrait, vertical icon links (Onepoint, Paris, GitHub, LinkedIn), concise `About me` bio, sticky right **News** sidebar, and the 3 latest blog articles.
+- **About / Home (`/`)**: Rounded-square portrait, role (`AI Engineer @ Onepoint`), plain-text links (`Email · GitHub · LinkedIn`), concise `About me` bio, sticky right **News** sidebar, and the 3 latest blog articles.
 - **Blog (`/blog`)**:
   - Instant client-side **search bar** supporting combined **keyword + tag filtering** (with `/` shortcut and shareable `?q=...&tag=...` URLs).
   - Unified Lil'Log-style blog cards with reading time estimates (180 WPM for technical articles, excluding the References section).

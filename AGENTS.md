@@ -17,7 +17,7 @@
 
 ## Information Architecture & Component Contracts
 - **Navigation**: Minimal monogram `gh.` (blue dot `.`) in top-left, nav items `About` (`/`), `Blog` (`/blog`), `Research` (`/research`), `Talks` (`/talks`), `Thoughts` (`/thoughts`). Keep header clean with no social icon SVGs.
-- **Home (`/`)**: Two-column desktop layout (`minmax(0, 1fr) 260px`) with `About me` (rounded-square portrait, bold full name `<h1>`, role, and vertical icon links for Onepoint, Paris, GitHub, and LinkedIn placed alongside the 3-paragraph bio), sticky right `News` sidebar (`src/data/news.ts`), and `Latest from the blog` (3 most recent `BlogCard` items without tags displayed on cards).
+- **Home (`/`)**: Two-column desktop layout (`minmax(0, 1fr) 260px`) with `About me` (rounded-square portrait, bold full name `<h1>`, `AI Engineer @ Onepoint`, and inline `Email · GitHub · LinkedIn` links alongside the 3-paragraph bio), sticky right `News` sidebar (`src/data/news.ts`), and `Latest from the blog` (3 most recent `BlogCard` items without tags displayed on cards).
 - **Blog (`/blog`, `src/content/blog/`)**:
   - Archive: top keyword + tag filter bar using `BlogCard.astro` and `getPublishedBlogEntries()`.
   - Article (`BlogLayout.astro`): `54px` title, `19px` italic subtitle, `32px` numbered H2 (`1.`, `2.`) and `22px` numbered H3 (`1.1`, `1.2`) both colored with `var(--accent)`, `16px` body, collapsible `13px` all-dark left `Table of Contents` (bold L1, normal L2, underlined when active), and unnumbered `## References`.
