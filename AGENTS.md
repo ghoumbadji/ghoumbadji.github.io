@@ -24,8 +24,14 @@
 - **Research (`/research`, `src/data/publications.ts`) & Talks (`/talks`, `src/data/talks.ts`)**: Share `PlaceholderSection.astro` with transparent `Coming soon` placeholders until real papers, preprints, or talks are published.
 - **Thoughts (`/thoughts`, `src/content/thoughts/`)**: Grouped by year with underlined clickable links only and zero tags.
 - **Shared utilities**: Use `src/utils/content.ts` (`getPublishedBlogEntries`, `getPublishedThoughts`, `getAdjacentEntries`), `src/utils/audio.ts` (`getAudioAsset`), `src/utils/readingTime.ts` (180 WPM default for blog excluding `## References`, 200 WPM for thoughts), `src/components/ArrowIcon.astro`, `src/components/AudioPlayer.astro`, `src/components/BackLink.astro`, `src/components/EntryPager.astro`, `src/components/PageHeader.astro`, and `src/components/PlaceholderSection.astro` instead of duplicating logic across pages.
-- **Audio narration**: Pre-generated neural TTS MP3s and word-level timing JSONs live in `public/audio/{blog,thoughts}/<slug>.{mp3,json}` via `npm run audio` (`scripts/generate_audio.py`, using local gitignored `.venv-tts/`). `AudioPlayer.astro` renders automatically whenever an MP3 exists, with 60fps word-by-word highlighting and click-any-word-to-jump when `.json` word timings are present.
+- **Audio narration**: Pre-generated neural TTS MP3s and word-level timing JSONs live in `public/audio/{blog,thoughts}/<slug>.{mp3,json}` via `npm run audio` (`scripts/generate_audio.py`, using local gitignored `.venv-tts/`). `AudioPlayer.astro` renders automatically whenever an MP3 exists, with 60fps word-by-word highlighting and click-any-word-to-jump while playing when `.json` word timings are present.
 
+## Code Hygiene & Quality
+- **Zero dead code**: Whenever removing or changing a feature, clean up any orphaned imports, props, helper functions, conditional branches, `data-*` attributes, CSS classes, or static assets in the same edit.
+- **No duplicated logic**: Reuse shared components and utilities (`src/components/`, `src/utils/`, `src/data/`). Factor out a small helper whenever the same logic or DOM pattern is repeated across two or more places, without introducing premature abstractions for one-off code.
+- **Minimal comments**: Never leave commented-out code or comments that merely narrate what the code already says. Reserve comments strictly for non-obvious invariants, edge cases, or intentional silent `catch` blocks.
+- **Single source of truth**: Keep shared values (site identity, URLs, navigation, content helpers) centralized in `src/data/` and `src/utils/`, and keep `README.md`, `Add_a_blog_post.md`, `AGENTS.md`, and skills in sync whenever schemas, scripts, or behavior change.
+- **Continuous cleanup**: After any non-trivial edit, review the diff for leftover duplication, dead branches, or unused CSS selectors before considering the task done.
 
 ## Git & Commit Conventions
 - **Format**: Follow Conventional Commits: `<type>(<scope>): <subject>` (scope is optional when a change spans the whole site).
