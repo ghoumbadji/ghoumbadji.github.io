@@ -379,6 +379,29 @@ const hasToc = tocGroups.length > 0;
         });
       });
 
+      function wrapElement(el, className) {
+        if (el.parentElement?.classList.contains(className)) return el.parentElement;
+        const wrapper = document.createElement('div');
+        wrapper.className = className;
+        el.parentNode?.insertBefore(wrapper, el);
+        wrapper.appendChild(el);
+        return wrapper;
+      }
+
+      async function copyWithFeedback(btn, text, copiedLabel, resetLabel, delay, errorLabel) {
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = copiedLabel;
+          btn.dataset.copied = 'true';
+          setTimeout(() => {
+            btn.textContent = resetLabel;
+            delete btn.dataset.copied;
+          }, delay);
+        } catch {
+          if (errorLabel) btn.textContent = errorLabel;
+        }
+      }
+
       document.querySelectorAll('.article-prose h2[id], .article-prose h3[id]').forEach((heading) => {
         if (heading.querySelector('.heading-anchor-btn')) return;
         const btn = document.createElement('button');
@@ -387,56 +410,28 @@ const hasToc = tocGroups.length > 0;
         btn.setAttribute('aria-label', `Copy link to section ${heading.textContent?.trim() || ''}`);
         btn.title = 'Copy section link';
         btn.textContent = '#';
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const url = `${window.location.origin}${window.location.pathname}#${heading.id}`;
           window.history.replaceState(null, '', `#${heading.id}`);
-          try {
-            await navigator.clipboard.writeText(url);
-            btn.textContent = 'copied';
-            btn.dataset.copied = 'true';
-            setTimeout(() => {
-              btn.textContent = '#';
-              delete btn.dataset.copied;
-            }, 1400);
-          } catch {
-            // Clipboard access may be unavailable in restricted contexts.
-          }
+          copyWithFeedback(btn, url, 'copied', '#', 1400);
         });
         heading.appendChild(btn);
       });
 
       document.querySelectorAll('.article-prose table').forEach((table) => {
-        if (table.parentElement?.classList.contains('overflow-x-auto')) return;
-        const wrapper = document.createElement('div');
-        wrapper.className = 'overflow-x-auto';
-        table.parentNode?.insertBefore(wrapper, table);
-        wrapper.appendChild(table);
+        wrapElement(table, 'overflow-x-auto');
       });
 
       document.querySelectorAll('.prose pre.astro-code').forEach((pre) => {
-        if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
-        const wrapper = document.createElement('div');
-        wrapper.className = 'code-block-wrapper';
-        pre.parentNode?.insertBefore(wrapper, pre);
-        wrapper.appendChild(pre);
-
+        const wrapper = wrapElement(pre, 'code-block-wrapper');
+        if (wrapper.querySelector('.copy-code-btn')) return;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'copy-code-btn';
         btn.textContent = 'Copy';
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const code = pre.querySelector('code')?.innerText ?? pre.innerText;
-          try {
-            await navigator.clipboard.writeText(code);
-            btn.textContent = 'Copied';
-            btn.dataset.copied = 'true';
-            setTimeout(() => {
-              btn.textContent = 'Copy';
-              delete btn.dataset.copied;
-            }, 1600);
-          } catch {
-            btn.textContent = 'Error';
-          }
+          copyWithFeedback(btn, code, 'Copied', 'Copy', 1600, 'Error');
         });
         wrapper.appendChild(btn);
       });
