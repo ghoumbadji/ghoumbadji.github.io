@@ -1,24 +1,16 @@
 ---
 title: "Strengths first, weaknesses second"
-date: 2026-10-26
+date: 2026-12-14
 ---
 
-If I had to compress a lot of trial and error about personal growth into a single rule, it would be this: **work on your strengths first, and then on your weaknesses.**
+If there is one piece of advice I can give to people about how they learn, whether they are preparing for an exam, taking part in a race, or doing any activity with a competitive spirit, it would be to work on their strengths first, and then their weaknesses.
 
-Most advice flips the order. From school onward, we are trained to stare at our lowest grades and pour most of our energy into bringing weak areas up to an acceptable standard. That habit makes sense for passing standardized exams, but it breaks down quickly in the real world.
+At first glance, it may sound counterintuitive to say that, but I have some reasons.
 
-## Why fixing weaknesses rarely creates leverage
+First, it is about psychology, mindset. I think people are naturally willing to learn things that already have a direct link to concepts they know, particularly if they enjoy the latter. And when we love a domain, difficulty is viewed as a challenge we must take on. And in this scenario, hours, days, and even weeks are not counted.
 
-Improving a weakness from 3/10 to 5/10 takes real effort, yet the result is still average. Nobody seeks you out because you are mildly less bad at something you dislike.
+Second, it is about insurance. If we take the example of taking tests, teachers used to give us one piece of advice: Don't rush things. Try to do correctly what you know. And this is exactly the idea behind insurance here. When you really master something, regardless of the way people try to trick you about that, you always find a way to handle it. However, when it is about something you've just learned, you tend to quickly give up.
 
-Doubling down on a genuine strength works differently. Taking a 7/10 strength to a 9/10 creates real differentiation, builds momentum, and gives you a clear edge that people notice and trust.
+Let's be clear. The goal is not to always stay in your comfort zone. It is really interesting to discover new things and deepen your knowledge in them. But when it is about priorities, it is a no-brainer. Always choose your strengths.
 
-- **In engineering and AI**: If you naturally excel at turning messy research papers into clean, reproducible systems, pushing that strength to a high level makes you far more valuable than trying to become merely passable at ten unrelated specialties at once.
-- **In football**: Top strikers rarely win matches by trying to become average defenders first. They sharpen their movement, positioning, and finishing until those strengths decide games, and only then refine their weaker foot so defenders cannot easily shut them down.
-- **In writing and communication**: If your strength is clear technical intuition, building a body of clear, concrete explanations will carry you much further than chasing flashy rhetoric that does not fit your voice.
-
-## When weaknesses actually matter
-
-Notice the second half of the sentence: **and then on your weaknesses**. Ignoring weaknesses forever is a mistake too, because a single severe blind spot can cap everything your strengths build.
-
-The right time to tackle a weakness is once your core strengths are sharp enough to carry you, and the right weaknesses to fix are the specific bottlenecks holding those strengths back. Build your edge first, then protect it.
+Think about that the next time you study for an exam the night before!
