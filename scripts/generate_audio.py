@@ -5,7 +5,7 @@ articles and thoughts using Microsoft's neural TTS voices via edge-tts.
 
 Usage:
   .venv-tts/bin/python scripts/generate_audio.py
-  .venv-tts/bin/python scripts/generate_audio.py --only multi-vector-search-overview --force
+  .venv-tts/bin/python scripts/generate_audio.py --only ai-driven-software-engineering-workflow --force
   .venv-tts/bin/python scripts/generate_audio.py --voice en-US-BrianNeural
 """
 
@@ -95,7 +95,7 @@ def clean_inline_text(text: str) -> str:
 def _is_block_boundary(line: str) -> bool:
     return (
         not line
-        or line.startswith(("#", "```", "$$", ">", "|"))
+        or line.startswith(("#", "```", "$$", ">", "|", "<figure"))
         or bool(re.match(r"^(?:[-*]|\d+\.)\s+", line))
     )
 
@@ -132,6 +132,12 @@ def extract_spoken_blocks(raw: str) -> list[dict[str, str]]:
         if stripped.startswith("```"):
             i += 1
             while i < n and not lines[i].strip().startswith("```"):
+                i += 1
+            i += 1
+            continue
+
+        if stripped.startswith("<figure"):
+            while i < n and "</figure>" not in lines[i]:
                 i += 1
             i += 1
             continue

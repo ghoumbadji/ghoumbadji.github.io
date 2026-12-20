@@ -427,6 +427,29 @@ html.dark .astro-code span {
   padding: 0.5rem 0;
 }
 
+.article-figure {
+  margin: 2rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface-subtle);
+}
+
+.article-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+}
+
+.article-figure figcaption {
+  margin-top: 0.85rem;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 .audio-range {
   -webkit-appearance: none;
   appearance: none;
