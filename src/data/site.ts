@@ -3,10 +3,11 @@ export const SITE = {
   email: 'georgesbryandhoumbadji@gmail.com',
   description:
     'Personal website, technical blog, research, talks, and thoughts by Georges Houmbadji, AI Engineer in Paris.',
-  socials: {
-    github: 'https://github.com/ghoumbadji',
-    linkedin: 'https://www.linkedin.com/in/ghoumbadji',
-  },
+  socialLinks: [
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ghoumbadji' },
+    { label: 'X', href: 'https://x.com/GHoumbadji' },
+    { label: 'GitHub', href: 'https://github.com/ghoumbadji' },
+  ],
   nav: [
     { label: 'About', href: '/' },
     { label: 'Blog', href: '/blog' },

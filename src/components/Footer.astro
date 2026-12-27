@@ -10,22 +10,18 @@ const year = new Date().getFullYear();
     <p class="text-xs">&copy; {year} {SITE.name}</p>
 
     <div class="flex items-center gap-5 text-[0.9rem]">
-      <a
-        href={SITE.socials.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="transition-colors duration-150 hover:text-[var(--accent)]"
-      >
-        GitHub
-      </a>
-      <a
-        href={SITE.socials.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="transition-colors duration-150 hover:text-[var(--accent)]"
-      >
-        LinkedIn
-      </a>
+      {
+        SITE.socialLinks.map((social) => (
+          <a
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors duration-150 hover:text-[var(--accent)]"
+          >
+            {social.label}
+          </a>
+        ))
+      }
       <a
         href={withBase('/rss.xml')}
         class="transition-colors duration-150 hover:text-[var(--accent)]"
