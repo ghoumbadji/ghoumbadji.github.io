@@ -422,18 +422,66 @@ const hasToc = tocGroups.length > 0;
         wrapElement(table, 'overflow-x-auto');
       });
 
-      document.querySelectorAll('.prose pre.astro-code').forEach((pre) => {
-        const wrapper = wrapElement(pre, 'code-block-wrapper');
-        if (wrapper.querySelector('.copy-code-btn')) return;
+      function attachCopyButton(container, className, getText) {
+        if (container.querySelector(`.${className}`)) return;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'copy-code-btn';
+        btn.className = className;
         btn.textContent = 'Copy';
         btn.addEventListener('click', () => {
-          const code = pre.querySelector('code')?.innerText ?? pre.innerText;
-          copyWithFeedback(btn, code, 'Copied', 'Copy', 1600, 'Error');
+          copyWithFeedback(btn, getText(), 'Copied', 'Copy', 1600, 'Error');
         });
-        wrapper.appendChild(btn);
+        container.appendChild(btn);
+      }
+
+      document.querySelectorAll('.prose pre.astro-code').forEach((pre) => {
+        const wrapper = wrapElement(pre, 'code-block-wrapper');
+        attachCopyButton(
+          wrapper,
+          'copy-code-btn',
+          () => pre.querySelector('code')?.innerText ?? pre.innerText,
+        );
+      });
+
+      function serializeInlineMarkdown(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || '';
+        if (node.nodeType !== Node.ELEMENT_NODE) return '';
+        const tag = node.tagName;
+        if (tag === 'CODE') return `\`${node.textContent || ''}\``;
+        const inner = Array.from(node.childNodes).map(serializeInlineMarkdown).join('');
+        if (tag === 'STRONG' || tag === 'B') return `**${inner}**`;
+        if (tag === 'EM' || tag === 'I') return `*${inner}*`;
+        return inner;
+      }
+
+      function extractPromptMarkdown(body) {
+        const blocks = [];
+        for (const el of Array.from(body.children)) {
+          if (el.classList.contains('article-prompt-heading')) {
+            blocks.push(`## ${(el.textContent || '').trim()}`);
+          } else if (el.tagName === 'P') {
+            blocks.push(serializeInlineMarkdown(el).trim());
+          } else if (el.tagName === 'OL') {
+            blocks.push(
+              Array.from(el.children)
+                .map((li, idx) => `${idx + 1}. ${serializeInlineMarkdown(li).trim()}`)
+                .join('\n'),
+            );
+          } else if (el.tagName === 'UL') {
+            blocks.push(
+              Array.from(el.children)
+                .map((li) => `- ${serializeInlineMarkdown(li).trim()}`)
+                .join('\n'),
+            );
+          }
+        }
+        return blocks.filter(Boolean).join('\n\n');
+      }
+
+      document.querySelectorAll('.article-prompt').forEach((prompt) => {
+        const body = prompt.querySelector('.article-prompt-body');
+        if (!body) return;
+        attachCopyButton(prompt, 'article-prompt-copy', () => extractPromptMarkdown(body));
       });
     })();
   </script>

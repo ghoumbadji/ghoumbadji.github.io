@@ -159,7 +159,7 @@ const cuesUrl = cuesSrc ? withBase(cuesSrc) : '';
       for (const child of Array.from(prose.children)) {
         const tag = child.tagName;
         if (tag === 'H2' && child.id.toLowerCase() === 'references') break;
-        if (tag === 'H2' || tag === 'H3') {
+        if (tag === 'H2' || tag === 'H3' || tag === 'H4') {
           blocks.push(child);
         } else if (tag === 'P') {
           const isPureDisplayMath =

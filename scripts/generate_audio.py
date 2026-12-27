@@ -5,7 +5,7 @@ articles and thoughts using Microsoft's neural TTS voices via edge-tts.
 
 Usage:
   .venv-tts/bin/python scripts/generate_audio.py
-  .venv-tts/bin/python scripts/generate_audio.py --only ai-driven-software-engineering-workflow --force
+  .venv-tts/bin/python scripts/generate_audio.py --only ai-assisted-software-engineering-workflow --force
   .venv-tts/bin/python scripts/generate_audio.py --voice en-US-BrianNeural
 """
 
@@ -161,7 +161,7 @@ def extract_spoken_blocks(raw: str) -> list[dict[str, str]]:
                 i += 1
             continue
 
-        heading_match = re.match(r"^(#{2,3})\s+(.+)$", stripped)
+        heading_match = re.match(r"^(#{2,4})\s+(.+)$", stripped)
         if heading_match:
             level = len(heading_match.group(1))
             text = clean_inline_text(heading_match.group(2))
