@@ -10,7 +10,7 @@ import { getReadingTime } from '../../utils/readingTime';
 import { formatDate } from '../../utils/url';
 
 export async function getStaticPaths() {
-  const thoughts = await getPublishedThoughts();
+  const thoughts = (await getPublishedThoughts()).filter((thought) => !thought.data.url);
 
   return thoughts.map((thought, index) => {
     const { prev, next } = getAdjacentEntries(thoughts, index);

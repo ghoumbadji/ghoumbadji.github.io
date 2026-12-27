@@ -37,7 +37,6 @@ title: "Late Interaction Retrieval Explained"
 description: "A practical breakdown of ColBERT, MaxSim scoring, and indexing trade-offs compared to dense bi-encoders."
 date: 2026-11-25
 tags: ["search", "information-retrieval", "llms"]
-math: true
 draft: false
 ---
 ```
@@ -50,7 +49,6 @@ draft: false
 | `description` | Yes | `string` | Concise 1-2 sentence summary shown on cards, below the title, and in SEO/RSS metadata. |
 | `date` | Yes | `YYYY-MM-DD` | Publication date used to sort articles (newest first). |
 | `tags` | No | `string[]` | Lowercase keywords used by the `/blog` search & tag filter bar and displayed inside the article header. |
-| `math` | No | `boolean` | Set to `true` when using LaTeX equations (defaults to `false`). |
 | `draft` | No | `boolean` | Set to `true` to hide a work-in-progress article from production builds, listings, and RSS (defaults to `false`). |
 
 ---

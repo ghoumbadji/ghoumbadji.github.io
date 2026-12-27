@@ -21,12 +21,11 @@ title: "Clear, Specific Article Title"
 description: "Concise 1-2 sentence summary shown on cards and below the article title."
 date: YYYY-MM-DD
 tags: ["lowercase-tag-1", "lowercase-tag-2"]
-math: true
 draft: false
 ---
 ```
 
-- Validate against `src/content.config.ts` (`title`, `description`, `date` required; `tags`, `math`, `draft` optional).
+- Validate against `src/content.config.ts` (`title`, `description`, `date` required; `tags`, `draft` optional).
 - Never use `# H1` inside the Markdown body (`title` renders the `54px` `<h1>`).
 
 ## 2. Structure & Writing Standards
