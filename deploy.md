@@ -91,7 +91,7 @@ Connect the remote and push to `main`:
 
 ## Step 5: Everyday Update Workflow
 
-Whenever you publish a new article (see `Add_a_blog_post.md`), add a thought, or update `News` / `Research` / `Talks`:
+Whenever you publish a new article, add a thought, or update `News` / `Research` / `Talks`:
 
 ```bash
 cd ~/.gemini/antigravity/scratch/georges-houmbadji-blog

@@ -109,7 +109,6 @@ A minimalist, static personal website, technical blog, and research archive for 
 │   │   ├── readingTime.ts         # Markdown stripping & reading time estimator
 │   │   └── url.ts                 # Base path & date formatting helpers
 │   └── content.config.ts          # Zod schemas for blog & thoughts
-├── Add_a_blog_post.md             # Guide for publishing new blog articles
 ├── AGENTS.md                      # Repository guidelines & commit conventions
 ├── deploy.md                      # Step-by-step GitHub Pages deployment guide
 ├── astro.config.mjs               # Astro, KaTeX, Shiki, and site URL config
@@ -120,7 +119,7 @@ A minimalist, static personal website, technical blog, and research archive for 
 
 ## Managing Content
 
-- **Add a blog article**: Follow [Add_a_blog_post.md](./Add_a_blog_post.md) and drop a `.md` / `.mdx` file into `src/content/blog/`.
+- **Add a blog article**: Drop a `.md` / `.mdx` file into `src/content/blog/` (see `.agent/skills/publish-blog-article/SKILL.md`).
 - **Add a thought**: Drop a `.md` file (`title`, `date`, optional `url` or `draft`) into `src/content/thoughts/`.
 - **Update News**: Edit `src/data/news.ts`.
 - **Update publications**: Edit `src/data/publications.ts`.
