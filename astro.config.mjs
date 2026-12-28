@@ -10,6 +10,7 @@ export default defineConfig({
   base: '/',
   integrations: [mdx(), sitemap()],
   markdown: {
+    smartypants: false,
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],
     shikiConfig: {

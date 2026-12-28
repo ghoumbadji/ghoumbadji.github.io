@@ -70,7 +70,8 @@ def clean_inline_math(expr: str) -> str:
 
 
 def clean_inline_text(text: str) -> str:
-    s = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)
+    s = re.sub(r"<sup>.*?</sup>", "", text)
+    s = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", s)
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     s = re.sub(r"\$([^$\n]+)\$", lambda m: clean_inline_math(m.group(1)), s)
     s = re.sub(r"`([^`]+)`", r"\1", s)
@@ -95,7 +96,7 @@ def clean_inline_text(text: str) -> str:
 def _is_block_boundary(line: str) -> bool:
     return (
         not line
-        or line.startswith(("#", "```", "$$", ">", "|", "<figure"))
+        or line.startswith(("#", "```", "$$", ">", "|", "<figure", "<aside"))
         or bool(re.match(r"^(?:[-*]|\d+\.)\s+", line))
     )
 
@@ -140,6 +141,24 @@ def extract_spoken_blocks(raw: str) -> list[dict[str, str]]:
             while i < n and "</figure>" not in lines[i]:
                 i += 1
             i += 1
+            continue
+
+        if stripped.startswith("<aside"):
+            aside_lines = []
+            while i < n:
+                aside_lines.append(lines[i])
+                if "</aside>" in lines[i]:
+                    i += 1
+                    break
+                i += 1
+            aside_html = "\n".join(aside_lines)
+            for tag, inner in re.findall(r"<(p|li)\b[^>]*>(.*?)</\1>", aside_html, flags=re.DOTALL | re.IGNORECASE):
+                plain = re.sub(r"<[^>]+>", "", inner)
+                text = clean_inline_text(plain)
+                if text:
+                    if tag.lower() == "p" and not text.endswith((".", "?", "!")):
+                        text += "."
+                    blocks.append({"kind": tag.lower(), "text": text})
             continue
 
         if stripped.startswith("$$"):

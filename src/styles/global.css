@@ -20,6 +20,10 @@
     --accent-hover: #144b90;
     --accent-soft: #eef4fc;
     --accent-border: #c5daf4;
+
+    --diagram-blue: #edf3fc;
+    --diagram-warm: #fdf2e9;
+    --diagram-green: #e8f5ee;
   }
 
   html.dark {
@@ -35,6 +39,10 @@
     --accent-hover: #8bbcff;
     --accent-soft: rgba(106, 168, 255, 0.14);
     --accent-border: rgba(106, 168, 255, 0.35);
+
+    --diagram-blue: rgba(106, 168, 255, 0.14);
+    --diagram-warm: rgba(251, 191, 136, 0.13);
+    --diagram-green: rgba(74, 222, 128, 0.12);
   }
 
   html {
@@ -265,6 +273,36 @@ html.dark .astro-code span {
   overflow-wrap: anywhere;
 }
 
+.article-prose ol.references-list {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: ref-item;
+}
+
+.article-prose ol.references-list li {
+  counter-increment: ref-item;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  scroll-margin-top: 2.5rem;
+  padding: 0.15rem 0.35rem;
+  margin-left: -0.35rem;
+  border-radius: 4px;
+}
+
+.article-prose ol.references-list li::before {
+  content: "[" counter(ref-item) "]";
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.article-prose ol.references-list li:target {
+  background-color: var(--accent-soft);
+}
+
 .article-prose h3 {
   font-size: clamp(19px, 4vw, 22px);
   line-height: 1.32;
@@ -275,6 +313,7 @@ html.dark .astro-code span {
   margin-bottom: 0.55em;
   scroll-margin-top: 2.5rem;
   counter-increment: section-h3;
+  counter-reset: section-h4;
 }
 
 .article-prose h3::before {
@@ -290,6 +329,12 @@ html.dark .astro-code span {
   margin-top: 1.45em;
   margin-bottom: 0.45em;
   scroll-margin-top: 2.5rem;
+  counter-increment: section-h4;
+}
+
+.article-prose h4::before {
+  content: counter(section-h2) "." counter(section-h3) "." counter(section-h4) " ";
+  font-variant-numeric: tabular-nums;
 }
 
 .heading-anchor-btn {
@@ -320,16 +365,33 @@ html.dark .astro-code span {
 }
 
 .prose a {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 150ms ease;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  font-weight: inherit;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 
 .prose a:hover {
-  color: var(--accent-hover);
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.prose a.cite-ref {
+  margin-left: 0.12em;
+  font-size: 0.78em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.prose a.cite-ref:hover {
+  color: var(--accent);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
 }
 
 .prose :not(pre) > code {
@@ -442,10 +504,7 @@ html.dark .astro-code span {
 
 .article-figure {
   margin: 2rem 0;
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background-color: var(--surface-subtle);
+  padding: 0.25rem 0;
 }
 
 .article-figure svg {
@@ -456,11 +515,44 @@ html.dark .astro-code span {
 }
 
 .article-figure figcaption {
-  margin-top: 0.85rem;
+  margin-top: 0.9rem;
   text-align: center;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-style: italic;
   line-height: 1.5;
   color: var(--text-muted);
+}
+
+.article-prose .article-note {
+  margin: 1.75rem 0 2rem;
+  padding: 1.15rem 1.4rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background-color: var(--accent-soft);
+}
+
+.article-prose .article-note-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
+  margin: 0 0 0.55rem;
+}
+
+.article-prose .article-note ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.article-prose .article-note li {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  margin: 0.35rem 0;
+}
+
+.article-prose .article-note li:last-child {
+  margin-bottom: 0;
 }
 
 .article-prose .article-prompt {
@@ -597,6 +689,14 @@ html.dark .audio-word.is-spoken-word {
   .prose pre.astro-code {
     padding: 0.9rem 1rem;
     font-size: 0.82rem;
+  }
+
+  .article-prose .article-note {
+    padding: 1rem 1.05rem;
+  }
+
+  .article-prose .article-note li {
+    font-size: 14.5px;
   }
 
   .article-prose .article-prompt {

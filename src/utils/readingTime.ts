@@ -3,6 +3,8 @@ export function stripMarkdown(content: string | undefined): string {
   return content
     .replace(/(?:^|\r?\n)##\s+References\b[\s\S]*$/i, '')
     .replace(/<figure[\s\S]*?<\/figure>/gi, ' ')
+    .replace(/<sup>[\s\S]*?<\/sup>/gi, '')
+    .replace(/<\/?(?:aside|p|ul|ol|li)\b[^>]*>/gi, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
     .replace(/!\[.*?\]\(.*?\)/g, ' ')

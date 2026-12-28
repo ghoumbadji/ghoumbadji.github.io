@@ -176,6 +176,10 @@ const cuesUrl = cuesSrc ? withBase(cuesSrc) : '';
           }
         } else if (tag === 'BLOCKQUOTE' && child.textContent?.trim()) {
           blocks.push(child);
+        } else if (tag === 'ASIDE') {
+          for (const inner of Array.from(child.querySelectorAll('p, li'))) {
+            if (inner.textContent?.trim()) blocks.push(inner);
+          }
         }
       }
       return blocks;
@@ -211,6 +215,7 @@ const cuesUrl = cuesSrc ? withBase(cuesSrc) : '';
         if (node.nodeType === Node.ELEMENT_NODE) {
           const el = node;
           if (el.classList.contains('heading-anchor-btn')) return;
+          if (el.tagName === 'SUP' && el.querySelector('.cite-ref')) return;
           if (el.classList.contains('katex')) {
             el.classList.add('audio-word');
             tokens.push({ el, norm: '', isMath: true });
