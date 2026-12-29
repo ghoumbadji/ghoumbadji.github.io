@@ -486,6 +486,22 @@ html.dark .astro-code span {
   color: var(--text-primary);
 }
 
+.prose th[align="center"],
+.prose td[align="center"] {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th[align="center"] {
+  white-space: nowrap;
+}
+
+.prose th[align="right"],
+.prose td[align="right"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .prose tbody td {
   padding: 0.65rem 0.85rem;
   border-bottom: 1px solid var(--border);
