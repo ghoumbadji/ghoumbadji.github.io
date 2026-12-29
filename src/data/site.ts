@@ -5,7 +5,6 @@ export const SITE = {
     'Personal website, technical blog, research, talks, and thoughts by Georges Houmbadji, AI Engineer in Paris.',
   socialLinks: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ghoumbadji' },
-    { label: 'X', href: 'https://x.com/GHoumbadji' },
     { label: 'GitHub', href: 'https://github.com/ghoumbadji' },
   ],
   nav: [
