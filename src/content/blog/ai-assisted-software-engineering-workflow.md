@@ -31,102 +31,106 @@ Finally, and most importantly (it goes without saying), I would like to say that
 
 ## Detailed workflow
 
+My work starts when I receive a JIRA ticket that contains the description of the feature I should implement (user story) or the bug I should fix (bug). If you are not familiar with these terms, Atlassian's [documentation](https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-types/) and this [overview of Jira issue types](https://community.atlassian.com/forums/discussion/1497237/understanding-issue-types-in-jira) provide a good introduction.
+
+Regardless of the ticket type, it contains a list of requirements my work must meet. So, the first thing I do after receiving the ticket is (1) to refine it in order to know exactly what it implies and its scope. Then, based on these clarified requirements, (2) I implement the feature (or fix the bug) in a cycle of coding and testing, with a short report at the end. Finally, (3) I submit my work and get it reviewed by engineering leadership (tech lead or engineering manager).
+
+And, above all, I pay special attention to learning at the end of the workflow. In fact, it is common to get feedback from engineering leadership or learn new approaches to optimize a specific step of the workflow.
+
 <figure class="article-figure">
-<svg viewBox="0 0 820 306" role="img" aria-label="AI-assisted software engineering workflow: five steps from Refinement through Implementation, Reporting, PR or MR, and Learning, connected to a shared Environment containing AGENTS.md, Skills, and Docs">
+<svg viewBox="0 0 820 306" role="img" aria-label="AI-assisted software engineering workflow: four steps from Refinement through Implementation, Submission and Review, and Learning, connected to a shared Environment containing AGENTS.md, Skills, and Docs">
 <defs>
-<marker id="wf-chevron" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-<path d="M 2 1.5 L 7.5 5 L 2 8.5" fill="none" stroke="var(--text-primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<marker id="fig1-chevron" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+<path d="M 2 1.5 L 7.5 5 L 2 8.5" fill="none" stroke="var(--text-primary)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
 </marker>
 </defs>
-<text x="246" y="20" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="0.06em" fill="var(--text-primary)">TESTS &amp; RULES LOOP</text>
-<path d="M 278 58 L 278 38 Q 278 32 272 32 L 220 32 Q 214 32 214 38 L 214 54" fill="none" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#wf-chevron)" />
-<rect x="14" y="58" width="136" height="92" rx="6" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.2" />
-<g transform="translate(73, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<text x="306" y="20" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="0.06em" fill="var(--text-primary)">TESTS &amp; RULES LOOP</text>
+<path d="M 342 58 L 342 38 Q 342 32 336 32 L 276 32 Q 270 32 270 38 L 270 53" fill="none" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#fig1-chevron)" />
+<rect x="16" y="58" width="168" height="92" rx="6" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.2" />
+<g transform="translate(91, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
 <rect x="2.5" y="2" width="13" height="14" rx="2" />
 <path d="M 6 6.5 L 12 6.5 M 6 9.5 L 12 9.5 M 6 12.5 L 9.5 12.5" />
 </g>
-<text x="82" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-primary)">1. Refinement</text>
-<text x="82" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">JIRA ticket</text>
-<line x1="150" y1="104" x2="174" y2="104" stroke="var(--text-primary)" stroke-width="1.2" marker-end="url(#wf-chevron)" />
-<rect x="178" y="58" width="136" height="92" rx="6" fill="var(--accent-soft)" stroke="var(--text-primary)" stroke-width="1.2" />
-<g transform="translate(237, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<text x="100" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-primary)">1. Refinement</text>
+<text x="100" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">JIRA ticket</text>
+<line x1="184" y1="104" x2="217" y2="104" stroke="var(--text-primary)" stroke-width="1.2" marker-end="url(#fig1-chevron)" />
+<rect x="222" y="58" width="168" height="92" rx="6" fill="var(--diagram-blue)" stroke="var(--text-primary)" stroke-width="1.2" />
+<g transform="translate(297, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
 <rect x="1.5" y="2.5" width="15" height="13" rx="2" />
 <path d="M 5.5 7 L 8.5 9.5 L 5.5 12 M 10 12 L 13 12" />
 </g>
-<text x="246" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-primary)">2. Implementation</text>
-<text x="246" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">code &amp; test</text>
-<line x1="314" y1="104" x2="338" y2="104" stroke="var(--text-primary)" stroke-width="1.2" marker-end="url(#wf-chevron)" />
-<rect x="342" y="58" width="136" height="92" rx="6" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.2" />
-<g transform="translate(401, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M 4 2 L 11 2 L 14.5 5.5 L 14.5 16 L 4 16 Z" />
-<path d="M 11 2 L 11 5.5 L 14.5 5.5 M 6.8 9.5 L 11.8 9.5 M 6.8 12.5 L 10.5 12.5" />
-</g>
-<text x="410" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-primary)">3. Reporting</text>
-<text x="410" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">self-review</text>
-<line x1="478" y1="104" x2="502" y2="104" stroke="var(--text-primary)" stroke-width="1.2" marker-end="url(#wf-chevron)" />
-<rect x="506" y="58" width="136" height="92" rx="6" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.2" />
-<g transform="translate(565, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<text x="306" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-primary)">2. Implementation</text>
+<text x="306" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">code, test &amp; report</text>
+<line x1="390" y1="104" x2="423" y2="104" stroke="var(--text-primary)" stroke-width="1.2" marker-end="url(#fig1-chevron)" />
+<rect x="428" y="58" width="168" height="92" rx="6" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.2" />
+<g transform="translate(503, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="5" cy="4.5" r="2" />
 <circle cx="5" cy="13.5" r="2" />
 <circle cx="13" cy="13.5" r="2" />
 <path d="M 5 6.5 L 5 11.5 M 13 11.5 L 13 7.5 Q 13 5 10.5 5 L 8.5 5" />
 </g>
-<text x="574" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-primary)">4. PR / MR</text>
-<text x="574" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">code review</text>
-<line x1="642" y1="104" x2="666" y2="104" stroke="var(--text-primary)" stroke-width="1.2" marker-end="url(#wf-chevron)" />
-<rect x="670" y="58" width="136" height="92" rx="6" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.2" />
-<g transform="translate(729, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<text x="512" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-primary)">3. Submission &amp; Review</text>
+<text x="512" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">PR / MR review</text>
+<line x1="596" y1="104" x2="629" y2="104" stroke="var(--text-primary)" stroke-width="1.2" marker-end="url(#fig1-chevron)" />
+<rect x="634" y="58" width="168" height="92" rx="6" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.2" />
+<g transform="translate(709, 71)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
 <path d="M 14 7.5 A 5.5 5.5 0 0 0 4.5 5.5" />
 <path d="M 4 10.5 A 5.5 5.5 0 0 0 13.5 12.5" />
 <path d="M 4 3 L 4.5 5.5 L 7 5" />
 <path d="M 14 15 L 13.5 12.5 L 11 13" />
 </g>
-<text x="738" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-primary)">5. Learning</text>
-<text x="738" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">/learn &amp; rules</text>
-<rect x="178" y="212" width="464" height="80" rx="6" fill="var(--accent-soft)" stroke="var(--text-primary)" stroke-width="1.2" />
-<g transform="translate(194, 223)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<text x="718" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-primary)">4. Learning</text>
+<text x="718" y="130" text-anchor="middle" font-size="11" fill="var(--text-muted)">/learn &amp; feedback</text>
+<rect x="222" y="212" width="374" height="80" rx="6" fill="var(--diagram-blue)" stroke="var(--text-primary)" stroke-width="1.2" />
+<g transform="translate(236, 223)" fill="none" stroke="var(--text-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
 <path d="M 8 2 L 14.5 5.5 L 8 9 L 1.5 5.5 Z" />
 <path d="M 1.5 9 L 8 12.5 L 14.5 9" />
 <path d="M 1.5 12.5 L 8 16 L 14.5 12.5" />
 </g>
-<text x="217" y="236" font-size="12.5" font-weight="600" fill="var(--text-primary)">Environment</text>
-<text x="303" y="236" font-size="11" fill="var(--text-muted)">Shared project configuration</text>
-<rect x="194" y="249" width="134" height="30" rx="4" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.1" />
-<text x="261" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" letter-spacing="0.05em" fill="var(--text-primary)">AGENTS.MD</text>
-<rect x="342" y="249" width="136" height="30" rx="4" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.1" />
-<text x="410" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" letter-spacing="0.05em" fill="var(--text-primary)">SKILLS</text>
-<rect x="492" y="249" width="134" height="30" rx="4" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.1" />
-<text x="559" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" letter-spacing="0.05em" fill="var(--text-primary)">DOCS / TAD</text>
-<path d="M 738 150 L 738 246 Q 738 252 732 252 L 646 252" fill="none" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#wf-chevron)" />
-<text x="694" y="272" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" letter-spacing="0.05em" fill="var(--text-primary)">UPDATE RULES</text>
-<path d="M 178 252 L 88 252 Q 82 252 82 246 L 82 154" fill="none" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#wf-chevron)" />
-<line x1="246" y1="212" x2="246" y2="154" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#wf-chevron)" />
-<text x="128" y="272" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" letter-spacing="0.05em" fill="var(--text-primary)">CONTEXT &amp; RULES</text>
+<text x="259" y="236" font-size="12.5" font-weight="600" fill="var(--text-primary)">Environment</text>
+<text x="345" y="236" font-size="11" fill="var(--text-muted)">Shared project configuration</text>
+<rect x="236" y="249" width="108" height="30" rx="4" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.1" />
+<text x="290" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" letter-spacing="0.05em" fill="var(--text-primary)">AGENTS.MD</text>
+<rect x="355" y="249" width="108" height="30" rx="4" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.1" />
+<text x="409" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" letter-spacing="0.05em" fill="var(--text-primary)">SKILLS</text>
+<rect x="474" y="249" width="108" height="30" rx="4" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1.1" />
+<text x="528" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" letter-spacing="0.05em" fill="var(--text-primary)">DOCS / TAD</text>
+<path d="M 718 150 L 718 246 Q 718 252 712 252 L 601 252" fill="none" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#fig1-chevron)" />
+<text x="660" y="272" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" letter-spacing="0.05em" fill="var(--text-primary)">UPDATE RULES</text>
+<path d="M 222 252 L 106 252 Q 100 252 100 246 L 100 155" fill="none" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#fig1-chevron)" />
+<line x1="306" y1="212" x2="306" y2="155" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="2.5 3" marker-end="url(#fig1-chevron)" />
+<text x="160" y="272" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" letter-spacing="0.05em" fill="var(--text-primary)">CONTEXT &amp; RULES</text>
 </svg>
 <figcaption>Figure 1: End-to-end AI-assisted workflow, guided by a shared project environment and refined through a continuous learning loop.</figcaption>
 </figure>
 
 ### Refinement of the JIRA ticket
 
-The first thing I do when receiving a ticket is to refine it. In fact, whatever planning is done upstream, it is impossible to know the full scope and the edge cases of a feature. So, when I receive a ticket, I try to clearly understand what it is asking me to do. For that, I do three things:
+Whatever planning is done upstream, it is almost impossible to know the full scope of a feature and the edge cases related to it. Therefore, it is really important to carefully read the content of the relevant ticket. This is where my refinement truly begins. Without reading the contents of the JIRA ticket at least two or three times, there's no point in moving on to the next steps.
+
+Please note that from here on out, we will use the term "feature" to refer to both stories and bugs.
 
 #### Clarification of ambiguous requirements
 
-When product managers write tickets, they generally have a specific idea in mind. But the engineer cannot necessarily understand it that way. The goal here is firstly to submit those misunderstandings to your coding agent. If it clears things up for you, that's fine. You can move to the next step. Otherwise, the best thing you can do is to talk with your product manager. Don't even try to imagine or improvise in this part if both you and your coding agent are in the dark. You risk wasting time for both yourself and your team.
+When product managers write tickets, they generally have a specific idea in mind. But the engineer cannot necessarily understand it that way. Sometimes, the engineer clearly understands the requirements, but some terms can be unclear. When I find the requirements vague and ambiguous, or when some terms seem obscure to me, I try to ask my coding agent for help. If it clears things up for me, I can move to the next step. Otherwise, I talk with the product manager to get more details.
+
+Don't even try to imagine or improvise if both you and your coding agent are in the dark in this situation. You risk wasting time for both yourself and your team by implementing a feature that does not meet the desired requirements.
 
 #### Verification of the consistency of the requirements
 
-Requirements are consistent when there are no contradictions in their acceptance criteria. That means the behavior related to one requirement must not prevent the behavior of another one. For example, a ticket cannot say at the same time: "Users should be able to remove their data" and "Only admins should be able to remove their data."
+The requirements of a feature are consistent if there are no contradictions in how they work. That means the behavior related to one requirement must not break or block another. For example, a ticket cannot say at the same time, "Users should be able to remove their data" and "Only admins should be able to remove their data."
+
+There are also scenarios where requirements are out of scope. For example, a ticket can have the title "Display history of conversations" and have a requirement like "Conversations should be stored in a document database." When I come across situations like these, I discuss them directly with the product manager.
 
 #### Analysis of the impact of the development on the current code
 
-When requirements are clear and consistent, the last thing to do is to verify how the integration of the new feature (remember that a feature is a set of requirements) will impact the code. You should ask yourself questions like: what parts of the code will be affected and how? Does this new feature remove or overwrite existing ones?
+When requirements are clear and consistent, the last thing I do is verify how the integration of the new feature will impact the code. I ask myself questions like: What parts of the code will be affected and how? Should I modify this schema? Is the creation of a new service necessary? This is the stage where I really start working on the code and analyzing different scenarios. You're basically taking on the role of a software architect.
 
-By going through each substep, it is possible that you notice a feature that looks very simple to you is, in fact, a very big one and needs more tickets to be completed. Or that some requirements of the ticket need to be updated in order to be consistent. This step clearly shows the link between a product manager and a software engineer.
+If you go through all of these steps, you might notice that a feature that looks very simple to you is, in fact, really complex and needs more tickets to be completed. Or that some requirements of the ticket need to be updated in order to be consistent. Ticket refinement is clearly where the coordination between product managers and software engineers is visible.
 
 Once the three points are validated, you can move to the implementation phase.
 
-### Implementation / Development
+### Implementation
 
 If you reach this step, I suppose you clearly understand the ticket requirements and you are ready for the coding part.
 
@@ -140,19 +144,18 @@ This step is the most interesting part of the workflow: coding and testing.
 
 It is important to note that I use coding and testing in tandem. That is because an agent is colloquially defined as an LLM running tools in a loop. Practically, this means you develop a part of your feature and you test it to see if it works well. If it does not, or if some rules (like those defined in the `AGENTS.md` file) are not respected, the code will be reviewed and corrected. The coding and testing parts are also the ones that require the rules and skills in your environment the most, in order not to rely solely on the creativity of your agent, which is not always welcome, especially when you're working on critical code.
 
-In my opinion, when creating and testing code generated by AI, five things are important:
+In my opinion, when creating and testing code generated by AI, six things are important:
 
-* **Presence of the feature:** the feature you want is implemented, requirements are met, and it is therefore possible to live-test it.
+| Criterion | Description | AI score (/5) |
+| :--- | :--- | :---: |
+| **Presence of the feature** | The feature you want is implemented, requirements are met, and it is therefore possible to live-test it. | 5 |
+| **Non-regression** | The implementation of this feature should not break or remove existing ones. | 4 |
+| **Reusability (similar to the DRY principle)** | You should avoid producing new code if it is not necessary. One example I've personally faced is that my agent created a function to handle language switching instead of relying on the locale files. | 4 |
+| **Efficiency** | The code is optimized and resource-aware. | 4 |
+| **Quality** | The coding style rules defined by your team are respected. | 4 |
+| **Absence of useless features** | There are no unused fields or different versions of the same function in different files. | 3 |
 
-* **Non-regression:** the implementation of this feature should not break or remove existing ones.
-
-* **Reusability (similar to the DRY principle):** you should avoid producing new code if it is not necessary. One example I've personally faced is that my agent created a function to handle language switching instead of relying on the locale files.
-
-* **Quality:** the code should be optimized, resource-aware, and respect the coding style rules defined by your team.
-
-* **Absence of useless features:** there should not be unused fields or different versions of the same function in different files.
-
-And for me, the last condition is where the majority of coding agents fail. In fact, sometimes they produce code that goes beyond a defined feature.
+For me, the last condition is where the majority of coding agents fail. In fact, sometimes they produce duplicated or dead code. A well-defined skill can help limit the effects, but this behavior generally persists.
 
 Before going to the next part, it is worth noting that coding agents are excellent at testing through code execution. In fact, they can create sandboxes and launch your tests, whether they are unit tests, integration tests, or even end-to-end tests (using tools like [Playwright](https://playwright.dev/)). So, it is up to you to say what you really want for the testing part. Sometimes, it is also important to do live testing yourself to be 100% sure that your feature works perfectly.
 
@@ -185,11 +188,11 @@ Here is the prompt I use for this coding and testing phase:
 </div>
 </figure>
 
-### Reporting
+#### Reporting
 
 After the implementation, it is also useful to tell the agent to write a quick report of what it has done. In practice, this step is directly fed by the "Mandatory Self-Review Before Concluding" section of the prompt above. The goal here is to know how it worked on a defined feature and what kinds of obstacles it overcame. The reporting can help you update your environment files to get cleaner code.
 
-### Create a Pull Request (GitHub) or a Merge Request (GitLab)
+### Submission and Code Review
 
 Once you've finished your implementation and clearly understood the report, you should create a Pull Request (for those who are on GitHub) or a Merge Request (for those who are on GitLab). In some organizations (like mine), merge requests should have a specific format. For example, there is a section for recent code changes and another one to add screenshots for front-end features.
 
