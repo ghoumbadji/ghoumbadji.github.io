@@ -4,7 +4,7 @@
 - **Active repository**: `~/.gemini/antigravity/scratch/georges-houmbadji-blog` (do not run Git commands in duplicate copies outside this directory).
 - **Node version**: Default shell `node` (`v18.19.1`) is unsupported by Astro 5. Always prepend Node 20 before running Astro commands:
   `export PATH="/home/hgeorges/.nvm/versions/node/v20.19.6/bin:$PATH"`
-- **Mandatory check**: Run `npm run build` (`astro check && astro build`) and verify `0 errors`, `0 warnings`, zero em dashes in `dist/`, and zero curly quotes (`[‘’“”]`) in `dist/blog/` and `dist/thoughts/` before finishing any edit. Keep `smartypants: false` in `astro.config.mjs`.
+- **Mandatory check**: Clear stale content caches (`rm -f .astro/data-store.json`) after editing or renaming content files, run `npm run build` (`astro check && astro build`), and verify `0 errors`, `0 warnings`, zero em dashes in `dist/`, and zero curly quotes (`[‘’“”]`) in `dist/blog/` and `dist/thoughts/` before finishing any edit. Keep `smartypants: false` and `rehypeExternalLinks` in `astro.config.mjs` (auto-adds `target="_blank" rel="noopener noreferrer"` to external Markdown links while keeping internal `#ref-*` citations in-tab).
 - **GitHub Pages CI**: Keep `.github/workflows/deploy.yml` on Node 24-native actions (`actions/checkout@v7`, `withastro/action@v6`, `actions/deploy-pages@v5`).
 
 ## Design & Typography Invariants
@@ -16,6 +16,9 @@
 - **Uniform archive headings**: Top-level pages (`Blog`, `Research`, `Talks`, `Thoughts`) use `PageHeader.astro` (`32px`, `font-medium`).
 - **Visual restraint (no AI-template chrome)**: Avoid thick vertical accent stripes, decorative badges, or redundant uppercase headers on cards and callouts. Use quiet neutral borders (`rgba(0, 0, 0, 0.28)` / `border-black/25` in light mode, subtle white opacity in dark mode), flat `--accent-soft` callouts (`.article-note`), neutral-ink underlined prose links (`.prose a` turning `--accent` only on hover), and borderless inline SVG diagrams using `--diagram-blue`, `--diagram-warm`, and `--diagram-green` (`.agent/skills/editorial-svg-diagrams/SKILL.md`).
 - **Straight ASCII punctuation**: Always write straight ASCII quotes (`"`, `'`) in content files and never introduce em dashes.
+- **Editorial & register conventions**:
+  - **Blog articles (`src/content/blog/`)**: Use formal uncontracted English (`do not`, `cannot`, `I have`, `Let us`), closed technical compounds (`frontend`, `backend`), official brand casing (`Jira`, `GitHub`, `GitLab`), *sentence case* for H2/H3/H4 headings, and uniform *Title Case without trailing colons* for `.article-prompt-heading` subheadings. Reserve straight quotes (`"..."`) for literal quoted phrases, *italics* for introduced terms or skill names, and **bold** for structural highlights.
+  - **Thoughts (`src/content/thoughts/`)**: Contractions are permitted for a direct personal tone, provided each exact pair stays consistent within a file (never mix `don't` with `do not`, `it's` with `it is`, `that's` with `that is`, etc.).
 
 ## Information Architecture & Component Contracts
 - **Navigation**: Minimal monogram `gh.` (blue dot `.`) in top-left, nav items `About` (`/`), `Blog` (`/blog`), `Research` (`/research`), `Talks` (`/talks`), `Thoughts` (`/thoughts`). Keep header clean with no social icon SVGs.
@@ -53,6 +56,7 @@
   - Start the subject in lowercase after `: `, keep it under 72 characters, and do not end with a period.
   - When needed, add a blank line followed by a short body explaining *why* the change was made (not a file-by-file list).
 - **Commit hygiene & safety**:
+  - Before every `git commit` or `git push`, automatically run `.agent/skills/pre-commit-review/SKILL.md` to audit modified content, diagrams, audio sync, links, and code, and notify the author of any `P0` / `P1` / `P2` findings before committing.
   - Prefer small, atomic commits (for example, keep a new blog article separate from a layout refactor).
   - Run `npm run build` (`astro check && astro build`) before committing to ensure `dist/` builds cleanly with `0 errors` and `0 warnings`.
   - Never commit generated or local-only files (`dist/`, `.astro/`, `node_modules/`, `__pycache__/`).

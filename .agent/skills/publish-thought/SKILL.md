@@ -16,6 +16,7 @@ Follow this workflow whenever adding, formatting, or verifying a personal note i
 
 - **Format only, never rewrite**: Preserve the author's exact wording, tone, and paragraph structure verbatim. Never draft, expand, summarize, or rephrase the text unless the author explicitly asks in chat.
 - Limit automatic normalization strictly to mechanical punctuation and formatting: straight ASCII quotes and apostrophes (`"` and `'`), no em dashes, and clean Markdown paragraphs.
+- Contractions are permitted in thoughts for a natural personal tone, but each exact pair must remain consistent within a file (never mix `don't` with `do not`, `it's` with `it is`, `that's` with `that is`, etc.). Flag mixed pairs for the author instead of silently rewriting.
 
 ## 2. File Naming & Frontmatter
 
@@ -35,19 +36,20 @@ draft: false
 
 ## 3. Audio Narration & Build Verification
 
-Generate or refresh neural TTS narration for local notes once the author confirms the text is final (skip if `url` is set):
+Generate or refresh neural TTS narration for local notes once the author confirms the text is final (skip if `url` is set). Whenever renaming a thought's slug, immediately remove the old `public/audio/thoughts/<old-slug>.{mp3,json}` files before regenerating so no orphan audio assets remain:
 
 ```bash
 npm run audio -- --collection thoughts --only <slug> --force
 ```
 
-Then run the Astro typecheck and static build with Node 20:
+Then run the Astro typecheck and static build with Node 20 (clearing `.astro/data-store.json` after edits or renames):
 
 ```bash
 export PATH="/home/hgeorges/.nvm/versions/node/v20.19.6/bin:$PATH"
 export ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp
 cd ~/.gemini/antigravity/scratch/georges-houmbadji-blog
 
+rm -f .astro/data-store.json
 npm run build
 (! grep -rnI '—' dist/)
 (! grep -rnE '[‘’“”]' dist/thoughts/)

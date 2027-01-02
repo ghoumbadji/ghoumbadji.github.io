@@ -39,12 +39,14 @@ Run this audit automatically at the end of every feature, bug fix, or refactor t
 
 Review `git diff` and the repository before concluding:
 
-1. **Zero dead code**: Delete unused imports, components, helper functions, props, `data-*` attributes, conditional branches, temporary preview pages, and leftover debug logs.
-2. **Zero duplicated logic**: Extract small shared helpers or components whenever the same logic, markup, or DOM setup appears in 2 or more places (do not over-abstract one-off code).
-3. **Zero unused CSS**: Remove unreferenced CSS custom properties (`--*`) and custom classes from `src/styles/global.css`.
-4. **Zero orphan assets**: Confirm every `.mp3`/`.json` in `public/audio/{blog,thoughts}/` matches an active content file in `src/content/{blog,thoughts}/`.
-5. **Minimal meaningful comments**: Remove commented-out code and comments that only restate the code; keep comments strictly for non-obvious invariants or intentional silent `catch` blocks.
-6. **Docs in sync**: Update `AGENTS.md`, `README.md`, or skills whenever schemas, scripts, tokens, or architecture change.
+1. **Static tools first, repo-wide verification before edits**: Run `astro check` and automated static checks before manual inspection. Even when edits stay scoped to modified files, search the **entire repository** before extracting a new helper (to reuse existing utilities or configs) and before deleting any symbol, CSS token, or dependency.
+2. **Zero dead code**: Delete unused imports, components, helper functions, props, `data-*` attributes, conditional branches, temporary preview pages, redundant utility classes, and leftover debug logs.
+3. **Flag uncertain or future-facing hooks instead of deleting**: Preserve intentional extension points (such as KaTeX math support, documented `--diagram-*` tokens, optional content schema fields, or `Coming soon` placeholders) and list them explicitly in the summary for manual review.
+4. **Zero duplicated logic**: Extract small shared helpers or components whenever the same logic, markup, or DOM setup appears in 2 or more places (do not over-abstract one-off code).
+5. **Zero unused CSS**: Remove unreferenced CSS custom properties (`--*`) and custom classes from `src/styles/global.css`.
+6. **Zero orphan assets**: Confirm every `.mp3`/`.json` in `public/audio/{blog,thoughts}/` matches an active content file in `src/content/{blog,thoughts}/`.
+7. **Minimal meaningful comments**: Remove commented-out code and comments that only restate the code; keep comments strictly for non-obvious invariants or intentional silent `catch` blocks.
+8. **Docs in sync**: Update `AGENTS.md`, `README.md`, or skills whenever schemas, scripts, tokens, or architecture change.
 
 ## 3. Automated Audit & Build Verification
 

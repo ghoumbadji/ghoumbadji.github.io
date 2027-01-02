@@ -94,6 +94,12 @@ Pick the archetype that best matches the concept being explained:
   - Horizontal symmetrical bus lines with rounded 90-degree bends and open chevrons connecting tiers.
   - Color each semantic tier distinctly: top/source tier `var(--diagram-blue)`, central gate/processing tier `var(--diagram-warm)`, bottom output tier `var(--diagram-green)`.
 
+## 2.5 Visual Rhythm, Hierarchy & Label Hygiene
+
+- **Visual pacing**: Aim for **2 to 3 well-spaced diagrams** per long article, placed in prose-heavy sections. Avoid adding a diagram inside sections that already contain multiple prompt cards or tables unless it clarifies a genuinely complex relationship.
+- **Separate primary flow from supporting actors**: Never place a pipeline output on the same visual row or tier as supporting collaborators or feedback loops. Keep the primary `Input -> Process -> Output` axis unmistakable (for example left -> center -> right with solid arrows) and place supporting actors on a clearly separated secondary axis (for example below the central process box with dotted bidirectional arrows).
+- **Section-scoped, tool-agnostic labels**: Only reference concepts already introduced in the current section (no unexplained shorthand or forward references), omit specific vendor or tool names (such as `Jira`) when illustrating a general concept, and match card label capitalization to the article's *sentence case* headings (for example `3. Submission & review`).
+
 ## 3. Markdown & Astro Embedding Rules
 
 1. **Zero blank lines and zero 4-space indentation inside `<figure class="article-figure">...</figure>`**:

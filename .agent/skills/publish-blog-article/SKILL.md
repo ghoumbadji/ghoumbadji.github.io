@@ -36,11 +36,12 @@ draft: false
 
 ## 3. Formatting & Structural Conventions
 
-- Main sections use `##` (automatically numbered `1.`, `2.`, ...) and subsections use `###` (automatically numbered `1.1`, `1.2`, ...).
+- Main sections use `##` (automatically numbered `1.`, `2.`, ...) and subsections use `###` (`1.1`, `1.2`, ...) and `####` (`1.1.1`, `1.1.2`, ...), all written in *sentence case*.
+- Keep blog prose in formal uncontracted English (`do not`, `cannot`, `I have`, `Let us`), using closed technical compounds (`frontend`, `backend`) and official brand casing (`Jira`, `GitHub`, `GitLab`).
 - Optional pre-reading callout uses `<aside class="article-note">` (zero blank lines inside so CommonMark keeps it intact, kept outside numbering and Table of Contents).
-- Prompts use `<figure class="article-prompt">` with `.article-prompt-body` and `.article-prompt-heading` (automatically gets a Markdown `Copy` button from `BlogLayout.astro` without polluting headings or audio sync).
+- Prompts use `<figure class="article-prompt">` with `.article-prompt-body` and `.article-prompt-heading` in uniform *Title Case without trailing colons* (automatically gets a Markdown `Copy` button from `BlogLayout.astro` supporting nested `<ol>`/`<ul>` lists without polluting headings or audio sync).
 - Diagrams use `<figure class="article-figure">` following `.agent/skills/editorial-svg-diagrams/SKILL.md`.
-- Inline links (tools, docs, concepts) go directly on the term. Factual sources, statistics, and background articles go in `## References` as `<ol class="references-list">` (`id="ref-1"`, ...) linked from inline superscripts `<sup><a href="#ref-1" class="cite-ref">[1]</a></sup>`.
+- Inline links (tools, docs, concepts) go directly on the term (`rehypeExternalLinks` automatically adds `target="_blank" rel="noopener noreferrer"` to external Markdown links). Factual sources, statistics, and background articles go in `## References` as `<ol class="references-list">` (`id="ref-1"`, ..., with explicit `target="_blank" rel="noopener noreferrer"` on raw HTML `<a>` tags) linked from inline superscripts `<sup><a href="#ref-1" class="cite-ref">[1]</a></sup>`.
 - Verify every newly added external URL returns HTTP `200` (for example with `curl -sSL -o /dev/null -w "%{http_code} %{url_effective}\n" <url>`) and confirm every `[n]` superscript matches its `#ref-n` entry 1-to-1.
 
 ## 4. Audio Narration & Build Verification
@@ -51,13 +52,14 @@ Only regenerate neural TTS audio once the author confirms text edits are finishe
 npm run audio -- --only <slug> --force
 ```
 
-Run the production Astro check and build with Node 20:
+Run the production Astro check and build with Node 20, clearing `.astro/data-store.json` first and verifying 1-to-1 DOM-to-JSON audio block parity:
 
 ```bash
 export PATH="/home/hgeorges/.nvm/versions/node/v20.19.6/bin:$PATH"
 export ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp
 cd ~/.gemini/antigravity/scratch/georges-houmbadji-blog
 
+rm -f .astro/data-store.json
 npm run build
 (! grep -rn "katex-error" dist/blog/)
 (! grep -rnI '—' dist/)
