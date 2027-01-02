@@ -605,7 +605,7 @@ html.dark .article-prose .article-prompt {
   margin: 1.15rem 0 0.35rem;
 }
 
-.article-prose .article-prompt-body > .article-prompt-heading:first-child {
+.article-prose .article-prompt-body > :first-child {
   margin-top: 0;
   padding-right: 4rem;
 }
@@ -621,6 +621,11 @@ html.dark .article-prose .article-prompt {
 .article-prose .article-prompt-body ul {
   margin: 0.25rem 0 0.7rem;
   padding-left: 1.25rem;
+}
+
+.article-prose .article-prompt-body li > ol,
+.article-prose .article-prompt-body li > ul {
+  margin: 0.25rem 0 0.45rem;
 }
 
 .article-prose .article-prompt-body > :last-child {

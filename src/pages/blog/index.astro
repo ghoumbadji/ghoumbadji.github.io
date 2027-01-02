@@ -19,12 +19,13 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
   if (b[1] !== a[1]) return b[1] - a[1];
   return a[0].localeCompare(b[0]);
 });
+const blogDescription = 'Technical articles, research summaries, and engineering notes.';
 ---
 
-<BaseLayout title="Blog" description="Technical articles, deep-dives, and research notes.">
+<BaseLayout title="Blog" description={blogDescription}>
   <PageHeader
     title="Blog"
-    description="Technical articles, research summaries, and engineering notes."
+    description={blogDescription}
     bordered={false}
   />
 
@@ -58,7 +59,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
           id="search-clear-btn"
           type="button"
           aria-label="Clear search"
-          class="hidden cursor-pointer px-1.5 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+          class="hidden px-1.5 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
         >
           Clear
         </button>
@@ -78,7 +79,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
             type="button"
             data-filter-tag="all"
             aria-pressed="true"
-            class="tag-filter-btn cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 border-[var(--accent)] bg-[var(--accent)] text-white sm:py-1"
+            class="tag-filter-btn rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 border-[var(--accent)] bg-[var(--accent)] text-white sm:py-1"
           >
             All ({entries.length})
           </button>
@@ -88,7 +89,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
               type="button"
               data-filter-tag={tag}
               aria-pressed="false"
-              class="tag-filter-btn cursor-pointer rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:py-1"
+              class="tag-filter-btn rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:py-1"
             >
               #{tag} <span class="opacity-60">({count})</span>
             </button>
@@ -104,7 +105,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
       <button
         id="reset-filters-btn"
         type="button"
-        class="hidden cursor-pointer font-medium text-[var(--accent)] hover:underline underline-offset-4"
+        class="hidden font-medium text-[var(--accent)] hover:underline underline-offset-4"
       >
         Reset filters
       </button>
@@ -139,7 +140,7 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
     <button
       id="empty-reset-btn"
       type="button"
-      class="mt-4 cursor-pointer text-sm font-medium text-[var(--accent)] underline underline-offset-4 hover:text-[var(--accent-hover)]"
+      class="mt-4 text-sm font-medium text-[var(--accent)] underline underline-offset-4 hover:text-[var(--accent-hover)]"
     >
       Reset all filters
     </button>
@@ -244,9 +245,10 @@ const tags = Array.from(tagCountMap.entries()).sort((a, b) => {
         const isFiltered = tokens.length > 0 || selectedTags.size > 0;
 
         if (countLabel) {
+          const noun = total === 1 ? 'article' : 'articles';
           countLabel.textContent = isFiltered
-            ? `${visibleCount} of ${total} ${total === 1 ? 'article' : 'articles'}`
-            : `${total} ${total === 1 ? 'article' : 'articles'}`;
+            ? `${visibleCount} of ${total} ${noun}`
+            : `${total} ${noun}`;
         }
 
         clearBtn?.classList.toggle('hidden', rawQuery.length === 0);

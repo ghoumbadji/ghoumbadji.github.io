@@ -104,7 +104,8 @@ def _is_block_boundary(line: str) -> bool:
 def extract_spoken_blocks(raw: str) -> list[dict[str, str]]:
     """
     Parse Markdown into ordered spoken blocks matching the rendered HTML DOM 1-to-1:
-    title, optional description, then h2, h3, p, li, blockquote (stopping before References).
+    title, optional description, then h2, h3, h4, p, li, blockquote, aside
+    (stopping before References).
     """
     meta, body = parse_frontmatter(raw)
     body = re.split(r"^##\s+References\b.*$", body, maxsplit=1, flags=re.MULTILINE)[0]
@@ -202,25 +203,15 @@ def extract_spoken_blocks(raw: str) -> list[dict[str, str]]:
             continue
 
         list_match = re.match(r"^(?:[-*]|\d+\.)\s+(.+)$", stripped)
-        if list_match:
-            item_lines = [list_match.group(1)]
-            i += 1
-            while i < n and not _is_block_boundary(lines[i].strip()):
-                item_lines.append(lines[i].strip())
-                i += 1
-            text = clean_inline_text(" ".join(item_lines))
-            if text:
-                blocks.append({"kind": "li", "text": text})
-            continue
-
-        para_lines = [stripped]
+        kind = "li" if list_match else "p"
+        chunk_lines = [list_match.group(1) if list_match else stripped]
         i += 1
         while i < n and not _is_block_boundary(lines[i].strip()):
-            para_lines.append(lines[i].strip())
+            chunk_lines.append(lines[i].strip())
             i += 1
-        text = clean_inline_text(" ".join(para_lines))
+        text = clean_inline_text(" ".join(chunk_lines))
         if text:
-            blocks.append({"kind": "p", "text": text})
+            blocks.append({"kind": kind, "text": text})
 
     return blocks
 

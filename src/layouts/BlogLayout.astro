@@ -12,14 +12,12 @@ import { formatDate, withBase } from '../utils/url';
 
 interface TocChild {
   slug: string;
-  text: string;
-  number: string;
+  label: string;
 }
 
 interface TocGroup {
   slug: string;
-  text: string;
-  number: string;
+  label: string;
   isReferences: boolean;
   children: TocChild[];
 }
@@ -61,8 +59,7 @@ for (const heading of headings) {
     }
     tocGroups.push({
       slug: heading.slug,
-      text: heading.text,
-      number: isReferences ? '' : `${h2Count}.`,
+      label: isReferences ? heading.text : `${h2Count}. ${heading.text}`,
       isReferences,
       children: [],
     });
@@ -72,8 +69,7 @@ for (const heading of headings) {
       h3Count += 1;
       parent.children.push({
         slug: heading.slug,
-        text: heading.text,
-        number: `${h2Count}.${h3Count}`,
+        label: `${h2Count}.${h3Count} ${heading.text}`,
       });
     }
   }
@@ -115,7 +111,7 @@ const hasToc = tocGroups.length > 0;
                     data-toc-group={group.slug}
                   >
                     <a href={`#${group.slug}`} data-toc-link={group.slug}>
-                      {group.number ? `${group.number} ${group.text}` : group.text}
+                      {group.label}
                     </a>
 
                     {hasChildren && (
@@ -127,7 +123,7 @@ const hasToc = tocGroups.length > 0;
                               data-toc-link={child.slug}
                               data-toc-parent={group.slug}
                             >
-                              {`${child.number} ${child.text}`}
+                              {child.label}
                             </a>
                           </li>
                         ))}
@@ -217,7 +213,7 @@ const hasToc = tocGroups.length > 0;
             data-mobile-toc
             class="mb-8 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 sm:mb-9 sm:px-5 sm:py-3.5 lg:hidden"
           >
-            <summary class="cursor-pointer select-none text-[14px] font-semibold text-[var(--text-primary)]">
+            <summary class="select-none text-[14px] font-semibold text-[var(--text-primary)]">
               Table of Contents
             </summary>
             <nav
@@ -231,7 +227,7 @@ const hasToc = tocGroups.length > 0;
                       href={`#${group.slug}`}
                       class="font-bold text-[var(--text-primary)] no-underline hover:underline"
                     >
-                      {group.number ? `${group.number} ${group.text}` : group.text}
+                      {group.label}
                     </a>
                     {group.children.length > 0 && (
                       <ul class="mb-1.5 list-none pl-[1em]">
@@ -241,7 +237,7 @@ const hasToc = tocGroups.length > 0;
                               href={`#${child.slug}`}
                               class="font-normal text-[var(--text-primary)] no-underline hover:underline"
                             >
-                              {`${child.number} ${child.text}`}
+                              {child.label}
                             </a>
                           </li>
                         ))}
@@ -332,6 +328,18 @@ const hasToc = tocGroups.length > 0;
         });
       });
 
+      function findActiveHeadingId(scrollTop, docHeight) {
+        if (docHeight > 0 && scrollTop >= docHeight - 24) {
+          return headingElements[headingElements.length - 1].id;
+        }
+        let currentId = headingElements[0].id;
+        for (const el of headingElements) {
+          if (el.getBoundingClientRect().top > 130) break;
+          currentId = el.id;
+        }
+        return currentId;
+      }
+
       let initialized = false;
       let ticking = false;
       const onScroll = () => {
@@ -346,20 +354,7 @@ const hasToc = tocGroups.length > 0;
           if (bar) bar.style.width = `${pct}%`;
 
           if (headingElements.length > 0 && Date.now() > manualLockUntil) {
-            const atBottom = docHeight > 0 && scrollTop >= docHeight - 24;
-            if (atBottom) {
-              setActiveHeading(headingElements[headingElements.length - 1].id, !initialized);
-            } else {
-              let currentId = headingElements[0].id;
-              for (const el of headingElements) {
-                if (el.getBoundingClientRect().top <= 130) {
-                  currentId = el.id;
-                } else {
-                  break;
-                }
-              }
-              setActiveHeading(currentId, !initialized);
-            }
+            setActiveHeading(findActiveHeadingId(scrollTop, docHeight), !initialized);
           }
 
           initialized = true;
@@ -454,6 +449,30 @@ const hasToc = tocGroups.length > 0;
         return inner;
       }
 
+      function serializeList(listEl, indent = '') {
+        const isOrdered = listEl.tagName === 'OL';
+        const lines = [];
+        Array.from(listEl.children).forEach((li, idx) => {
+          if (li.tagName !== 'LI') return;
+          const prefix = isOrdered ? `${idx + 1}. ` : '- ';
+          const inlineParts = [];
+          const nestedLists = [];
+          for (const child of Array.from(li.childNodes)) {
+            if (child.nodeType === Node.ELEMENT_NODE && (child.tagName === 'UL' || child.tagName === 'OL')) {
+              nestedLists.push(child);
+            } else {
+              inlineParts.push(serializeInlineMarkdown(child));
+            }
+          }
+          lines.push(`${indent}${prefix}${inlineParts.join('').trim()}`);
+          const childIndent = `${indent}${isOrdered ? '   ' : '  '}`;
+          for (const sub of nestedLists) {
+            lines.push(serializeList(sub, childIndent));
+          }
+        });
+        return lines.join('\n');
+      }
+
       function extractPromptMarkdown(body) {
         const blocks = [];
         for (const el of Array.from(body.children)) {
@@ -461,18 +480,8 @@ const hasToc = tocGroups.length > 0;
             blocks.push(`## ${(el.textContent || '').trim()}`);
           } else if (el.tagName === 'P') {
             blocks.push(serializeInlineMarkdown(el).trim());
-          } else if (el.tagName === 'OL') {
-            blocks.push(
-              Array.from(el.children)
-                .map((li, idx) => `${idx + 1}. ${serializeInlineMarkdown(li).trim()}`)
-                .join('\n'),
-            );
-          } else if (el.tagName === 'UL') {
-            blocks.push(
-              Array.from(el.children)
-                .map((li) => `- ${serializeInlineMarkdown(li).trim()}`)
-                .join('\n'),
-            );
+          } else if (el.tagName === 'OL' || el.tagName === 'UL') {
+            blocks.push(serializeList(el));
           }
         }
         return blocks.filter(Boolean).join('\n\n');

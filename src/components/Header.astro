@@ -2,10 +2,11 @@
 import { SITE } from '../data/site';
 import { withBase } from '../utils/url';
 
-const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const stripTrailingSlash = (path: string) => path.replace(/\/+$/, '') || '/';
+const currentPath = stripTrailingSlash(Astro.url.pathname);
 
 function isActive(href: string): boolean {
-  const target = withBase(href).replace(/\/+$/, '') || '/';
+  const target = stripTrailingSlash(withBase(href));
   if (href === '/') {
     return currentPath === target;
   }
@@ -58,7 +59,7 @@ function isActive(href: string): boolean {
           type="button"
           aria-label="Toggle color theme"
           title="Toggle light/dark mode"
-          class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:h-8 sm:w-8"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:h-8 sm:w-8"
         >
           <svg
             class="h-[17px] w-[17px] dark:hidden"
@@ -100,7 +101,7 @@ function isActive(href: string): boolean {
           aria-label="Toggle navigation menu"
           aria-expanded="false"
           aria-controls="mobile-menu"
-          class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:hidden"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:hidden"
         >
           <svg
             class="h-5 w-5"
